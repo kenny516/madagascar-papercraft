@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Madagascar en pop-up · faune et flore de l’Île Rouge</title>
+<meta name="description" content="Un livre animé en papier pour découvrir la faune et la flore de Madagascar : forêt humide, tsingy, baobabs et forêt épineuse.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18 3c3 1 4 4 3 8-1 5-2 9-5 14-2 3-5 4-6 2-1-3 1-6 2-9 1-4 1-9 3-12 1-2 2-3 3-3z' fill='%23b8643e' stroke='%233b2418' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #4a2c1c; --page: #efe0c2; --page2: #f4ead6; --core: #fbf6ea; --accent: #a4512f; --surround: #2a1a12;
+    --edge: #d6bf95; --green: #4e7a4c;
+    --cut: inset 1px 1px 0 rgb(251 246 234 / .75), 0 0 0 1px rgb(74 44 28 / .8), 1px 1px 0 1px rgb(74 44 28 / .8);
+    --contact: 2px 3px 2px rgb(74 44 28 / .45);
+    --cast: 10px 14px 22px rgb(74 44 28 / .25);
+    --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .4 0 0 0 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    --paper-up: linear(0, .384, .667, .863, .986, 1.05, 1.07, 1.061, 1.037, 1.012, 1);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dac6a3; color: var(--ink);
+    font: 17px/1.5 Georgia, 'Times New Roman', serif; -webkit-font-smoothing: antialiased; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas.hot { cursor: pointer; }
+  canvas.dragging { cursor: grabbing; }
+  button { font: inherit; color: inherit; }
+  .label { font-weight: 600; text-transform: uppercase; letter-spacing: .15em; font-size: .72rem; }
+
+  /* ---- paper primitives ---- */
+  .panel { position: relative; background: var(--paper), var(--page); border-radius: 3px 5px 4px 6px;
+    box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast); }
+  .btn { font: 600 .74rem/1 Georgia, 'Times New Roman', serif; letter-spacing: .13em; text-transform: uppercase; color: var(--ink);
+    background: var(--paper), var(--page); border: 0; border-radius: 3px 4px 3px 5px; padding: .72em 1.05em; cursor: pointer;
+    box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), 5px 7px 12px rgb(74 44 28 / .2);
+    transition: transform .08s, box-shadow .08s; white-space: nowrap; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active, .btn[aria-pressed="true"] { transform: translate(1px, 2px); box-shadow: var(--cut), 0 0 0 var(--edge), 1px 1px 1px rgb(74 44 28 / .45); }
+  .btn[aria-pressed="true"] { background: var(--paper), #e3cfa8; }
+  .btn:focus-visible, .chip:focus-visible, .dot:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+  .btn.primary { background: var(--paper), var(--accent); color: var(--core); }
+  .btn:disabled { opacity: .5; box-shadow: none; transform: none; cursor: progress; }
+
+  /* ---- the book cover ---- */
+  #cover { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px;
+    background: radial-gradient(ellipse at 50% 40%, #4a2e1e, var(--surround) 70%); transition: transform .9s cubic-bezier(.65, 0, .35, 1), opacity .9s; }
+  #cover.gone { transform: translateY(-105vh) rotate(-3deg); opacity: .9; pointer-events: none; }
+  .book { width: min(560px, 92vw); padding: 2.2rem 2rem 1.8rem; text-align: center; background: var(--paper), #b8643e; color: var(--core);
+    border-radius: 4px 8px 8px 4px; box-shadow: inset 1px 1px 0 rgb(251 246 234 / .4), 0 0 0 1px rgb(40 20 10 / .8), 6px 0 0 -1px #e9dcc0, 7px 1px 0 -1px #8f4a2e, 12px 0 0 -2px #e2d3b4, 14px 2px 0 -2px #8f4a2e, 3px 4px 3px rgb(0 0 0 / .45), 22px 30px 50px rgb(0 0 0 / .45); }
+  .book .plate { margin: 0 auto 1.2rem; width: 86%; padding: 1rem 1rem .8rem; background: var(--paper), var(--page); color: var(--ink);
+    border-radius: 3px; box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact); }
+  .book h1 { margin: .1rem 0 .2rem; font-size: clamp(2.1rem, 7vw, 3.2rem); line-height: 1; letter-spacing: .06em; font-weight: 600; }
+  .book .sub { font-style: italic; opacity: .86; }
+  .book p.lead { color: #fbf1e0; font-size: .95rem; max-width: 40ch; margin: 0 auto 1.4rem; }
+  #isle { width: 92px; height: 150px; display: block; margin: .3rem auto .4rem; }
+  #openBtn { font-size: .85rem; padding: 1em 1.6em; }
+  #coverTour { font-size: .85rem; padding: 1em 1.4em; margin-left: .5rem; }
+  .tiny { font-size: .78rem; opacity: .82; margin-top: 1rem; font-style: italic; }
+
+  /* ---- top bar ---- */
+  #top { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 10; display: flex; gap: 12px; align-items: flex-start; pointer-events: none; }
+  #top > * { pointer-events: auto; }
+  .brand { padding: .55rem .9rem .5rem; }
+  .brand b { display: block; font-size: 1.15rem; letter-spacing: .05em; line-height: 1.1; }
+  .brand span { font-size: .78rem; font-style: italic; opacity: .85; }
+  #tabs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; justify-content: center; padding-top: 4px; }
+  #tabs .btn { border-radius: 4px 4px 2px 2px; }
+  .tools { display: flex; gap: 8px; padding-top: 4px; }
+  #carnetBtn .count { font-style: italic; letter-spacing: 0; text-transform: none; font-weight: 400; margin-left: .3em; }
+
+  /* ---- region card (bottom left) ---- */
+  #regionCard { position: fixed; left: 14px; bottom: calc(14px + var(--safe-b)); z-index: 9; width: min(390px, calc(100vw - 28px)); padding: 1rem 1.15rem .95rem;
+    transform-origin: 50% 100%; animation: unfold .7s var(--paper-up) both; }
+  #regionCard h2 { margin: .1rem 0 .1rem; font-size: 1.35rem; line-height: 1.15; font-weight: 600; }
+  #regionCard .lieu { font-style: italic; font-size: .85rem; opacity: .85; }
+  #regionCard p { margin: .5rem 0 .7rem; font-size: .93rem; line-height: 1.45; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 0; cursor: pointer; font-size: .82rem; padding: .38em .65em .36em; border-radius: 2px 4px 3px 4px; background: var(--paper), var(--page2);
+    box-shadow: var(--cut), 1px 1px 0 var(--edge), 1px 2px 2px rgb(74 44 28 / .35); display: inline-flex; align-items: center; gap: .4em; }
+  .chip:hover { transform: translateY(-1px); }
+  .chip .pip { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(74 44 28 / .75); flex: none; }
+  .chip.found .pip::after { content: ''; display: block; width: 4px; height: 4px; margin: 3px; border-radius: 50%; background: var(--core); }
+  .chip:not(.found) { opacity: .78; }
+  .chip.secret { font-style: italic; background: none; box-shadow: inset 0 0 0 1.5px rgb(74 44 28 / .45); opacity: 1; }
+  .chip.secret .pip { background: none !important; box-shadow: inset 0 0 0 1.5px rgb(74 44 28 / .6); }
+  @keyframes unfold { from { transform: perspective(900px) rotateX(-80deg); opacity: .2; } }
+
+  /* ---- minimap ---- */
+  #mapCard { position: fixed; right: 14px; bottom: calc(14px + var(--safe-b)); z-index: 9; padding: .55rem .6rem .45rem; width: 150px; }
+  #mapCard .label { display: block; text-align: center; margin-bottom: .15rem; font-size: .62rem; }
+  #map { width: 100%; height: auto; display: block; }
+  #map .isle { fill: #c9744c; stroke: #5a3420; stroke-width: 1.4; stroke-linejoin: round; }
+  #map .isle2 { fill: #d9946a; }
+  #map .sea { stroke: rgb(74 44 28 / .2); fill: none; stroke-width: .7; stroke-dasharray: 2 3; }
+  .dot { cursor: pointer; }
+  .dot circle.ring { fill: var(--page); stroke: #3b2418; stroke-width: 1.6; }
+  .dot circle.core { fill: #3b2418; }
+  .dot.on circle.ring { fill: #f2c44f; }
+  .dot text { font: 600 9px Georgia, serif; fill: #3b2418; letter-spacing: .05em; }
+
+  /* ---- species sheet (right) ---- */
+  #fiche { position: fixed; top: 76px; right: 14px; bottom: calc(14px + var(--safe-b)); width: min(400px, calc(100vw - 28px)); z-index: 20;
+    padding: 1.2rem 1.35rem 1.1rem; overflow: auto; overscroll-behavior: contain; display: none; }
+  #fiche.open { display: block; animation: sheet-in .65s cubic-bezier(.65, 0, .35, 1) both; }
+  @keyframes sheet-in { from { transform: translateX(110%) rotate(3deg); } to { transform: none; } }
+  #fiche .close { position: absolute; top: .7rem; right: .7rem; padding: .5em .7em; }
+  #fiche .kicker { font-size: .68rem; }
+  #fiche h3 { margin: .15rem 0 0; font-size: 1.7rem; line-height: 1.1; font-weight: 600; padding-right: 2.5rem; }
+  #fiche .latin { font-style: italic; opacity: .85; }
+  #fiche .mg { font-size: .88rem; margin-top: .1rem; }
+  .plate { margin: .9rem 0 .7rem; height: 150px; border-radius: 2px; position: relative; overflow: hidden;
+    background: var(--paper), #e6d6b4; box-shadow: inset 0 0 0 1px rgb(74 44 28 / .5), inset 0 0 0 5px var(--page2), inset 0 0 0 6px rgb(74 44 28 / .35); }
+  .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem .8rem; font-size: .88rem; margin: .4rem 0 .7rem; }
+  .facts dt { font-weight: 600; text-transform: uppercase; letter-spacing: .12em; font-size: .64rem; padding-top: .28rem; }
+  .facts dd { margin: 0; }
+  .stamp { display: flex; align-items: center; gap: .7rem; margin: .2rem 0 .8rem; }
+  .stamp .seal { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.05rem; color: var(--core);
+    box-shadow: inset 0 0 0 3px rgb(251 246 234 / .65), 0 0 0 1px rgb(74 44 28 / .8), 2px 3px 2px rgb(74 44 28 / .4); transform: rotate(-8deg); flex: none; }
+  .stamp .txt { font-size: .82rem; line-height: 1.3; }
+  #fiche p { margin: .4rem 0; font-size: .95rem; }
+  .fact { margin-top: .8rem; padding: .7rem .85rem; border-radius: 2px 4px 3px 5px; background: var(--paper), #f6e4b8;
+    box-shadow: var(--cut), 1px 2px 0 #d9c08a, 1px 2px 2px rgb(74 44 28 / .35); transform: rotate(-.6deg); }
+  .fact .label { display: block; margin-bottom: .2rem; color: var(--accent); }
+  .photos { margin-top: .9rem; font-size: .85rem; }
+  .photos .label { display: block; margin-bottom: .35rem; }
+  .photos div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .photos a { text-decoration: none; }
+  .photos small { display: block; margin-top: .35rem; opacity: .7; font-style: italic; font-size: .75rem; }
+  /* ---- visite guidée ---- */
+  #tourBar { position: fixed; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%) rotate(.3deg); z-index: 15; width: min(440px, calc(100vw - 16px));
+    padding: .6rem .75rem .7rem; display: grid; grid-template-columns: 1fr auto; gap: .45rem .6rem; align-items: center; }
+  #tourBar[hidden] { display: none; }
+  #tourBar .what { font-size: .9rem; line-height: 1.25; }
+  #tourBar .what small { display: block; font-style: italic; opacity: .75; font-size: .78rem; }
+  #tourBar .ctl { display: flex; gap: 6px; }
+  #tourBar .ctl .btn { padding: .6em .75em; }
+  #tourBar .bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: rgb(74 44 28 / .14); overflow: hidden; }
+  #tourBar .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  body.touring #hint { display: none; }
+  @media (max-width: 1150px) { #tourBar { bottom: auto; top: 118px; } body.touring #toast { top: 196px; } }
+  .nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 1rem; }
+
+  /* ---- carnet (modal sheet) ---- */
+  #carnet { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; padding: 16px; background: rgb(28 16 10 / .35); }
+  #carnet.open { display: grid; }
+  #carnet .sheet { width: min(860px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 1.4rem 1.6rem 1.3rem; animation: sheet-up .7s cubic-bezier(.65, 0, .35, 1) both; }
+  @keyframes sheet-up { from { transform: translateY(105vh) rotate(-4deg); } }
+  #carnet h2 { margin: 0; font-size: 1.6rem; font-weight: 600; }
+  .prog { height: 10px; margin: .6rem 0 1rem; border-radius: 2px; background: var(--page2); box-shadow: inset 0 0 0 1px rgb(74 44 28 / .55); overflow: hidden; }
+  .prog i { display: block; height: 100%; background: var(--paper), #6f8f4e; transition: width .8s var(--paper-up); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem 1.2rem; }
+  .cols h4 { margin: 0 0 .35rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .14em; border-bottom: 1px solid rgb(74 44 28 / .3); padding-bottom: .25rem; }
+  .entry { display: flex; align-items: center; gap: .55rem; width: 100%; text-align: left; background: none; border: 0; padding: .3rem .2rem; cursor: pointer; border-radius: 3px; }
+  .entry:hover { background: rgb(74 44 28 / .06); }
+  .entry img { width: 46px; height: 40px; object-fit: contain; flex: none; }
+  .entry.blind img { filter: brightness(0) opacity(.25); }
+  .entry .nm { font-size: .92rem; line-height: 1.2; }
+  .entry .nm small { display: block; font-style: italic; opacity: .75; font-size: .75rem; }
+  .entry.blind .nm { opacity: .6; }
+  .carnet-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.1rem; flex-wrap: wrap; }
+
+  /* ---- hint ---- */
+  #hint { position: fixed; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%) rotate(-.4deg); z-index: 8; pointer-events: none; text-align: center;
+    font: 500 13px/1.3 Georgia, serif; letter-spacing: .1em; color: var(--ink); padding: .45rem .9rem .4rem; border-radius: 2px 4px 3px 5px;
+    background: var(--paper), var(--page2); box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact);
+    transition: opacity .6s; max-width: 40vw; }
+  #hint b { letter-spacing: .06em; font-size: 15px; }
+  #toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 30; padding: .55rem 1rem; font-size: .9rem; display: none; }
+  #toast.show { display: block; animation: pop .35s var(--paper-up) both; }
+  @keyframes pop { from { transform: translateX(-50%) scale(0); } }
+
+  @media (max-width: 900px) {
+    .brand span { display: none; }
+    #tabs { justify-content: flex-start; }
+    #mapCard { display: none; }
+    #hint { max-width: 80vw; bottom: auto; top: 128px; }
+  }
+  @media (max-width: 700px) {
+    html, body { font-size: 15px; }
+    #top { flex-wrap: wrap; gap: 8px; left: 8px; right: 8px; }
+    .brand { display: none; }
+    #tabs { order: 2; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px 8px; justify-content: flex-start; }
+    .tools { order: 1; margin-left: auto; }
+    #regionCard { left: 8px; right: 8px; width: auto; bottom: calc(8px + var(--safe-b)); padding: .8rem .9rem; }
+    #regionCard p { display: none; }
+    #fiche { top: auto; left: 8px; right: 8px; width: auto; height: 62dvh; bottom: calc(8px + var(--safe-b)); }
+    @keyframes sheet-in { from { transform: translateY(110%) rotate(-2deg); } to { transform: none; } }
+    .plate { height: 120px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<div id="cover">
+  <div class="book">
+    <div class="plate">
+      <div class="label">Un livre animé en papier</div>
+      <h1>Madagascar</h1>
+      <div class="sub">Faune et flore de l’Île Rouge</div>
+      <svg id="isle" viewBox="-6 0 164 292" aria-hidden="true"></svg>
+    </div>
+    <p class="lead" id="coverLead"></p>
+    <button class="btn primary" id="openBtn" disabled>Le livre se prépare…</button>
+    <button class="btn" id="coverTour" hidden>▶ Visite guidée</button>
+    <div class="tiny">Glissez pour vous déplacer · molette ou pincement pour zoomer · touchez les pièces</div>
+  </div>
+</div>
+
+<header id="top" hidden>
+  <div class="panel brand"><b>Madagascar</b><span>le carnet de l’Île Rouge</span></div>
+  <nav id="tabs" aria-label="Régions"></nav>
+  <div class="tools">
+    <button class="btn" id="tourBtn" aria-pressed="false" title="Visite guidée automatique">▶ Visite</button>
+    <button class="btn" id="soundBtn" aria-pressed="true" title="Couper ou remettre le son">♪ Son</button>
+    <button class="btn" id="moodBtn" title="Changer l’heure du jour">☀ Jour</button>
+    <button class="btn" id="carnetBtn">Carnet <span class="count" id="count">0/0</span></button>
+  </div>
+</header>
+
+<section id="regionCard" class="panel" hidden aria-live="polite"></section>
+<aside id="mapCard" class="panel" hidden><span class="label">Carte de l’île</span><svg id="map" viewBox="-6 0 164 292" role="group" aria-label="Carte des régions"></svg></aside>
+<aside id="fiche" class="panel" role="dialog" aria-modal="false" aria-labelledby="ficheTitle"></aside>
+<div id="carnet" role="dialog" aria-modal="true" aria-labelledby="carnetTitle"><div class="sheet panel" id="carnetSheet"></div></div>
+<div id="hint" hidden></div>
+<div id="tourBar" class="panel" hidden aria-live="polite">
+  <div class="what" id="tourWhat"></div>
+  <div class="ctl"><button class="btn" id="tourPause" aria-label="Pause">❚❚</button><button class="btn" id="tourNext" aria-label="Étape suivante">⏭</button><button class="btn" id="tourStop" aria-label="Arrêter la visite">✕</button></div>
+  <div class="bar"><i id="tourFill"></i></div>
+</div>
+<div id="toast" class="panel" role="status"></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
