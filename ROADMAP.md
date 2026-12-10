@@ -18,18 +18,11 @@ images ou sons à fournir et les points qui en dépendent.
 
 ## Images
 
-Reçues et intégrées (décembre 2026) : les 6 illustrations d'espèces de la côte (baleine, tortue verte, palétuvier,
-récif, poisson-clown, crabe fantôme), l'icône d'onglet `lagon` et les 12 badges de mission.
+Reçues et intégrées (décembre 2026) : les 7 illustrations d'espèces de la côte (baleine, requin-baleine,
+tortue verte, palétuvier, récif, poisson-clown, crabe fantôme), l'icône d'onglet `lagon` et les 12 badges de mission.
 
-Encore à fournir, même style (papier découpé, fond transparent, environ 600 px de large) :
-
-| Fichier attendu | Sujet | Utilisé dans |
-| --- | --- | --- |
-| `assets/requin.webp` | Requin-baleine : gris-bleu, dos à pois blancs, grande bouche plate, sans dents | fiche, carnet |
-| `assets/tampons/<region>.webp` | 5 tampons encrés, un par région (facultatif) | quiz, carnet |
-
-À revoir : l'image `poisson-clown.webp` montre un poisson à trois bandes blanches. L'espèce de la fiche,
-*Amphiprion akallopisos*, est orange rosé avec une seule bande blanche le long du dos.
+Encore à fournir, facultatif : `assets/tampons/<region>.webp`, 5 tampons encrés, un par région (quiz, carnet).
+Même style : papier découpé, fond transparent, environ 600 px de large.
 
 Quand une image arrive, il suffit de l'ajouter à `ILLU` (espèces) ou à `BADGE_ART` (badges) dans `app.js`.
 
