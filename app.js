@@ -104,7 +104,7 @@ const openBtn = $('#openBtn');
 openBtn.disabled = false; openBtn.textContent = 'Ouvrir le livre';
 
 let state = { region: null, species: null };
-const narrow = () => innerWidth <= 700;
+const narrow = () => innerWidth <= 1000;                                    // fiche en panneau bas : sujet décalé vers le haut
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function setGoal(g) {
   Object.assign(cam.goal, g);
@@ -114,8 +114,12 @@ function setGoal(g) {
 
 // ---- onglets, carte des régions, carte de région -------------------------------------------------------------------
 const tabs = $('#tabs');
+const topBar = $('#top');
+const syncTop = () => { if (!topBar.hidden) document.documentElement.style.setProperty('--topH', Math.round(topBar.getBoundingClientRect().bottom) + 'px'); };
+new ResizeObserver(syncTop).observe(topBar); addEventListener('resize', syncTop);
 const TAB_ICON = { '': 'home', est: 'plant', tsingy: 'tsingy', baobabs: 'baobab', sud: 'catta-s' };
-const tabBtn = (id, label) => { const b = el('button', { class: 'btn', 'data-region': id, 'aria-pressed': 'false' }, `<img class="ico" src="assets/${TAB_ICON[id]}.webp" alt="">${label}`); b.onclick = () => goRegion(id); tabs.appendChild(b); };
+const TAB_SHORT = { '': 'L’île', est: 'Est', tsingy: 'Tsingy', baobabs: 'Baobabs', sud: 'Sud' };
+const tabBtn = (id, label) => { const b = el('button', { class: 'btn', 'data-region': id, 'aria-pressed': 'false', title: label }, `<img class="ico" src="assets/${TAB_ICON[id]}.webp" alt=""><span class="lg">${label}</span><span class="sh">${TAB_SHORT[id]}</span>`); b.onclick = () => goRegion(id); tabs.appendChild(b); };
 tabBtn('', 'Vue d’ensemble');
 for (const r of REGIONS) tabBtn(r.id, r.nom.replace('Forêt humide de l’Est', 'Forêt de l’Est').replace('Forêt épineuse du Sud', 'Bush épineux'));
 drawMap($('#map'));
@@ -158,8 +162,8 @@ const fiche = $('#fiche');
 // de vraies photos : observations iNaturalist et médiathèque Wikimedia Commons (liens externes)
 function photoLinks(sp) {
   const q = sp.type === 'paysage' ? 'Tsingy de Bemaraha' : sp.latin, e = encodeURIComponent(q);
-  const commons = `<a class="btn" target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=${e}">Wikimedia Commons ↗</a>`;
-  return sp.type === 'paysage' ? commons : `<a class="btn" target="_blank" rel="noopener" href="https://www.inaturalist.org/taxa/search?q=${e}">Photos iNaturalist ↗</a>` + commons;
+  const commons = `<a class="btn" target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=${e}">Wikimedia ↗</a>`;
+  return sp.type === 'paysage' ? commons : `<a class="btn" target="_blank" rel="noopener" href="https://www.inaturalist.org/taxa/search?q=${e}">iNaturalist ↗</a>` + commons;
 }
 // depuis une liste (pastilles, carnet, précédent / suivant) : un caché donne un indice, un nocturne attend la nuit
 function tryOpen(id) {
@@ -186,12 +190,14 @@ function openSpecies(id, fly = true) {
     <h3 id="ficheTitle">${esc(sp.nom)}</h3>
     <div class="latin">${esc(sp.latin)}</div>
     ${sp.malgache ? `<div class="mg">En malgache : <b>${esc(sp.malgache)}</b></div>` : ''}
-    <div class="plate${ILLU[sp.id] ? ' illu' : ''}"><img alt="${esc(sp.nom)} en papier découpé" src="${picOf(sp)}"></div>
-    <div class="stamp"><div class="seal" style="background:${st.color}">${st.code}</div><div class="txt"><span class="label">Statut</span><br>${esc(st.label)}</div></div>
-    <dl class="facts"><dt>Taille</dt><dd>${esc(sp.taille)}</dd>${sp.regime !== '—' ? `<dt>Régime</dt><dd>${esc(sp.regime)}</dd>` : ''}</dl>
+    <div class="fbody"><div class="fa">
+    <div class="plate${ILLU[sp.id] ? ' illu' : ''}"><img alt="${esc(sp.nom)} en papier découpé" src="${picOf(sp)}"><div class="seal" style="background:${st.color}" title="${esc(st.label)}">${st.code}</div></div>
+    <dl class="facts"><dt>Statut</dt><dd>${esc(st.label)}</dd><dt>Taille</dt><dd>${esc(sp.taille)}</dd>${sp.regime !== '—' ? `<dt>Régime</dt><dd>${esc(sp.regime)}</dd>` : ''}</dl>
+    </div><div class="fb">
     <p>${esc(sp.texte)}</p>
     <div class="fact"><img class="flower" src="assets/hibiscus.webp" alt=""><span class="label">Le saviez-vous ?</span>${esc(sp.fait)}</div>
-    <div class="photos"><span class="label">Dans la réalité</span><div>${photoLinks(sp)}</div><small>Photos de naturalistes et de photographes, ouvertes dans un nouvel onglet.</small></div>
+    <div class="photos" title="Photos de naturalistes et de photographes, ouvertes dans un nouvel onglet"><span class="label">En vrai</span>${photoLinks(sp)}</div>
+    </div></div>
     <div class="nav"><button class="arw" data-go="${list[(i - 1 + list.length) % list.length].id}"><img src="assets/arrow-left.webp" alt="">Précédent</button><button class="arw" data-go="${list[(i + 1) % list.length].id}">Suivant<img src="assets/arrow-right.webp" alt=""></button></div>`;
   fiche.querySelector('.close').onclick = () => { tourPause(true); closeFiche(true); };
   for (const b of fiche.querySelectorAll('[data-go]')) b.onclick = () => tryOpen(b.dataset.go);
@@ -256,7 +262,7 @@ const MOODS = [['day', 'Jour', 0, 'sun'], ['golden', 'Couchant', 0.2, 'sunset'],
 let moodI = 0, moodNow = 'day', moodAnim = 0;
 function setMood(i) {
   const from = moodNow; moodI = i; const [to, label, night, icon] = MOODS[moodI];
-  $('#moodBtn').innerHTML = `<img class="ico" src="assets/${icon}.webp" alt=""><span>${label}</span>`; moodNow = to; setNightLife(night);
+  $('#moodBtn').innerHTML = `<img class="ico" src="assets/${icon}.webp" alt=""><span class="tx">${label}</span>`; $('#moodBtn').setAttribute('aria-label', label); moodNow = to; setNightLife(night);
   cancelAnimationFrame(moodAnim); const t0 = performance.now();
   const stepMood = (now) => { const k = Math.min(1, (now - t0) / 1600); H.mixMood(from, to, k * k * (3 - 2 * k)); if (k < 1) moodAnim = requestAnimationFrame(stepMood); };
   moodAnim = requestAnimationFrame(stepMood);
@@ -390,6 +396,7 @@ function openBook() {
   $('#cover').classList.add('gone');
   if (coverMood !== moodI) setMood(coverMood);
   for (const id of ['#top', '#regionCard', '#mapCard', '#hint']) $(id).hidden = false;
+  syncTop();
   renderRegionCard(); hintIdle();
   amb.start(); H.sound.unlock();
   H.setOpen(true);                                                             // tout le monde se déplie, du premier plan au fond
