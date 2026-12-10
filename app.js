@@ -130,6 +130,7 @@ for (const d of document.querySelectorAll('#map .dot')) {
 
 function renderRegionCard() {
   const card = $('#regionCard'), r = state.region ? REG[state.region] : null;
+  card.classList.toggle('overview', !r);
   const list = r ? SPECIES.filter((s) => s.region === r.id) : SPECIES;
   card.innerHTML = r
     ? `<div class="label" style="color:${REGION_COL[r.id]}">${esc(r.lieu)}</div><h2>${esc(r.nom)}</h2><p>${esc(r.texte)}</p>`
