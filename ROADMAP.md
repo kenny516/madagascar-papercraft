@@ -16,37 +16,20 @@ images ou sons à fournir et les points qui en dépendent.
   faute donne un tampon dans le carnet.
 - **Mesure d'audience** : Vercel Web Analytics et PostHog, sans cookie.
 
-## Images à fournir
+## Images
 
-Même style que les planches déjà livrées : papier découpé, fond transparent, environ 600 px de large.
+Reçues et intégrées (décembre 2026) : les 6 illustrations d'espèces de la côte (baleine, tortue verte, palétuvier,
+récif, poisson-clown, crabe fantôme), l'icône d'onglet `lagon` et les 12 badges de mission.
+
+Encore à fournir, même style (papier découpé, fond transparent, environ 600 px de large) :
 
 | Fichier attendu | Sujet | Utilisé dans |
 | --- | --- | --- |
-| `assets/baleine.webp` | Baleine à bosse en plein saut | fiche, carnet |
-| `assets/requin.webp` | Requin-baleine, dos à pois blancs | fiche, carnet |
-| `assets/tortue-verte.webp` | Tortue verte qui nage | fiche, carnet |
-| `assets/paletuvier.webp` | Palétuvier sur racines-échasses | fiche, carnet |
-| `assets/recif.webp` | Récif : corail branchu, corail cerveau, gorgone | fiche, carnet |
-| `assets/poisson-clown.webp` | Poisson-clown dans son anémone | fiche, carnet |
-| `assets/crabe-fantome.webp` | Crabe fantôme aux yeux en cornes | fiche, carnet |
-| `assets/lagon.webp` | Petite icône : vague ou queue de baleine | onglet « Côte et lagon » |
-| `assets/badges/<id>.webp` | 12 badges ronds (liste ci-dessous) | page Missions |
+| `assets/requin.webp` | Requin-baleine : gris-bleu, dos à pois blancs, grande bouche plate, sans dents | fiche, carnet |
 | `assets/tampons/<region>.webp` | 5 tampons encrés, un par région (facultatif) | quiz, carnet |
 
-Badges (`<id>` : idée de dessin) :
-
-- `premiers-pas` : empreintes de pas sur le sable
-- `lemuriens` : tête d'indri
-- `nuit` : yeux d'aye-aye dans la nuit
-- `caches` : loupe sur une feuille-gecko
-- `botaniste` : fleur d'orchidée comète
-- `gardien` : tortue radiée dans un écrin
-- `lagon` : queue de baleine
-- `explorateur` : boussole
-- `bon-eleve` : crayon et coche
-- `savant` : chapeau d'explorateur
-- `guide` : drapeau de visite
-- `carnet-complet` : carnet ouvert étoilé
+À revoir : l'image `poisson-clown.webp` montre un poisson à trois bandes blanches. L'espèce de la fiche,
+*Amphiprion akallopisos*, est orange rosé avec une seule bande blanche le long du dos.
 
 Quand une image arrive, il suffit de l'ajouter à `ILLU` (espèces) ou à `BADGE_ART` (badges) dans `app.js`.
 

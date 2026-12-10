@@ -58,7 +58,8 @@ const thumbCache = {};
 // espèces qui ont une vraie illustration en papier découpé (assets/) : la fiche et le carnet la montrent
 const ILLU = { catta: 'catta', parson: 'cameleon', baobab: 'baobab-grand', ravinala: 'ravinala', fosa: 'fossa', zebu: 'zebu', tsingy: 'tsingy',
   indri: 'indri', ayeaye: 'ayeaye', decken: 'decken', tortue: 'tortue', langaha: 'langaha', uroplatus: 'uroplatus', brookesia: 'brookesia',
-  orchidee: 'orchidee', lepilemur: 'lepilemur', microcebe: 'microcebe', didierea: 'didierea', fougere: 'fougere', aloe: 'aloe', pachypodium: 'pachypodium' };
+  orchidee: 'orchidee', lepilemur: 'lepilemur', microcebe: 'microcebe', didierea: 'didierea', fougere: 'fougere', aloe: 'aloe', pachypodium: 'pachypodium',
+  baleine: 'baleine', fano: 'tortue-verte', honko: 'paletuvier', recif: 'recif', clown: 'poisson-clown', crabe: 'crabe-fantome' };
 const picOf = (sp) => (ILLU[sp.id] ? `assets/${ILLU[sp.id]}.webp` : thumb(sp));
 let sheet = null;
 function thumb(sp) {
@@ -120,7 +121,7 @@ const tabs = $('#tabs');
 const topBar = $('#top');
 const syncTop = () => { if (!topBar.hidden) document.documentElement.style.setProperty('--topH', Math.round(topBar.getBoundingClientRect().bottom) + 'px'); };
 new ResizeObserver(syncTop).observe(topBar); addEventListener('resize', syncTop);
-const TAB_ICON = { '': 'home', est: 'plant', tsingy: 'tsingy', baobabs: 'baobab', sud: 'catta-s', lagon: 'beach' };
+const TAB_ICON = { '': 'home', est: 'plant', tsingy: 'tsingy', baobabs: 'baobab', sud: 'catta-s', lagon: 'lagon' };
 const TAB_SHORT = { '': 'L’île', est: 'Est', tsingy: 'Tsingy', baobabs: 'Baobabs', sud: 'Sud', lagon: 'Lagon' };
 const tabBtn = (id, label) => { const b = el('button', { class: 'btn', 'data-region': id, 'aria-pressed': 'false', title: label }, `<img class="ico" src="assets/${TAB_ICON[id]}.webp" alt=""><span class="lg">${label}</span><span class="sh">${TAB_SHORT[id]}</span>`); b.onclick = () => goRegion(id); tabs.appendChild(b); };
 tabBtn('', 'Vue d’ensemble');
@@ -274,13 +275,13 @@ const MISSIONS = [
   { id: 'guide', nom: 'Suivez le guide', desc: 'Suivre la visite guidée jusqu’au bout', p: () => [prog.tour ? 1 : 0, 1] },
   { id: 'carnet-complet', nom: 'Carnet complet', desc: 'Découvrir toutes les espèces', p: () => [found.size, SPECIES.length] },
 ];
-const BADGE_ART = new Set([]);                                                 // badges illustrés disponibles dans assets/badges/
+const BADGE_ART = new Set(['premiers-pas', 'lemuriens', 'nuit', 'caches', 'botaniste', 'gardien', 'lagon', 'explorateur', 'bon-eleve', 'savant', 'guide', 'carnet-complet']);                                                 // badges illustrés disponibles dans assets/badges/
 const badgeSrc = (m) => (BADGE_ART.has(m.id) ? `assets/badges/${m.id}.webp` : m.id === 'carnet-complet' || m.id === 'savant' || m.id === 'explorateur' ? 'assets/badge-star.webp' : 'assets/badge-check.webp');
 const missionOk = (m) => { const [a, b] = m.p(); return a >= b; };
 function checkMissions() {
   for (const m of MISSIONS) if (!prog.done.includes(m.id) && missionOk(m)) {
     prog.done.push(m.id); saveProg(); track('mission_reussie', { mission: m.id, total: prog.done.length });
-    later(() => { toast(`Mission accomplie : ${m.nom} !`, 3800, 'badge-star'); amb.chime(true); });
+    later(() => { toast(`Mission accomplie : ${m.nom} !`, 3800, BADGE_ART.has(m.id) ? `badges/${m.id}` : 'badge-star'); amb.chime(true); });
   }
 }
 
