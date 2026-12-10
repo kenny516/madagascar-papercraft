@@ -44,22 +44,42 @@
   #cover { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px;
     background: radial-gradient(ellipse at 50% 40%, #4a2e1e, var(--surround) 70%); transition: transform .9s cubic-bezier(.65, 0, .35, 1), opacity .9s; }
   #cover.gone { transform: translateY(-105vh) rotate(-3deg); opacity: .9; pointer-events: none; }
-  .book { width: min(560px, 92vw); padding: 2.2rem 2rem 1.8rem; text-align: center; background: var(--paper), #b8643e; color: var(--core);
+  .book { width: min(1040px, 94vw); padding: 2rem 2rem 1.6rem; text-align: center; display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.6rem; align-items: center; position: relative; background: var(--paper), #b8643e; color: var(--core);
     border-radius: 4px 8px 8px 4px; box-shadow: inset 1px 1px 0 rgb(251 246 234 / .4), 0 0 0 1px rgb(40 20 10 / .8), 6px 0 0 -1px #e9dcc0, 7px 1px 0 -1px #8f4a2e, 12px 0 0 -2px #e2d3b4, 14px 2px 0 -2px #8f4a2e, 3px 4px 3px rgb(0 0 0 / .45), 22px 30px 50px rgb(0 0 0 / .45); }
   .book .plate { margin: 0 auto 1.2rem; width: 86%; padding: 1rem 1rem .8rem; background: var(--paper), var(--page); color: var(--ink);
     border-radius: 3px; box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact); }
   .book h1 { margin: .1rem 0 .2rem; font-size: clamp(2.1rem, 7vw, 3.2rem); line-height: 1; letter-spacing: .06em; font-weight: 600; }
   .book .sub { font-style: italic; opacity: .86; }
   .book p.lead { color: #fbf1e0; font-size: .95rem; max-width: 40ch; margin: 0 auto 1.4rem; }
-  #isle { width: 92px; height: 150px; display: block; margin: .3rem auto .4rem; }
-  #openBtn { font-size: .85rem; padding: 1em 1.6em; }
-  #coverTour { font-size: .85rem; padding: 1em 1.4em; margin-left: .5rem; }
+  .book .art { margin: 0; border-radius: 3px; overflow: hidden; line-height: 0; background: #f0d3b4;
+    box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), 8px 12px 24px rgb(0 0 0 / .3); transform: rotate(-.6deg); }
+  .book .art img { width: 100%; height: auto; display: block; }
+  .book .side { min-width: 0; }
+  .book .plate { width: 100%; position: relative; height: auto; overflow: visible; }
+  .book .plate .isl { position: static; width: 46px; height: auto; display: block; margin: .5rem auto 0; }
+  .bunting { position: absolute; left: 4%; right: 4%; top: -14px; height: 54px; pointer-events: none; z-index: 2; }
+  .bunting svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / .35)); }
+  .bannerBtn { border: 0; cursor: pointer; font: 600 .86rem/1 Georgia, 'Times New Roman', serif; letter-spacing: .12em; text-transform: uppercase;
+    color: #fffaf0; text-shadow: 0 1px 1px rgb(0 0 0 / .45); padding: 1.15em 2.1em 1.25em; background: center / 100% 100% no-repeat;
+    filter: drop-shadow(2px 4px 3px rgb(0 0 0 / .35)); transition: transform .1s; display: inline-flex; align-items: center; gap: .5em; }
+  .bannerBtn:hover { transform: translateY(-2px) rotate(-.5deg); }
+  .bannerBtn:active { transform: translateY(1px); }
+  .bannerBtn:disabled { opacity: .6; cursor: progress; transform: none; }
+  .bannerBtn:focus-visible { outline: 2px dashed #fffaf0; outline-offset: 2px; }
+  .bannerBtn[hidden] { display: none; }
+  .bannerBtn img { height: 1.5em; width: auto; margin: -.3em 0; }
+  #openBtn.bannerBtn { background-image: url(assets/banner-green.webp); }
+  #coverTour.bannerBtn { background-image: url(assets/banner-orange.webp); }
+  .coverBtns { display: flex; flex-wrap: wrap; gap: .4rem .6rem; justify-content: center; }
   .tiny { font-size: .78rem; opacity: .82; margin-top: 1rem; font-style: italic; }
 
   /* ---- top bar ---- */
   #top { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 10; display: flex; gap: 12px; align-items: flex-start; pointer-events: none; }
   #top > * { pointer-events: auto; }
-  .brand { padding: .55rem .9rem .5rem; }
+  .brand { padding: .45rem .9rem .4rem .6rem; display: flex; align-items: center; gap: .55rem; }
+  .brand img { width: 24px; height: auto; transform: rotate(-6deg); filter: drop-shadow(1px 1px 0 rgb(74 44 28 / .3)); }
+  .btn .ico { height: 1.75em; width: auto; vertical-align: middle; margin: -.6em .4em -.5em -.15em; }
+  .btn .ico.sm { height: 1.4em; }
   .brand b { display: block; font-size: 1.15rem; letter-spacing: .05em; line-height: 1.1; }
   .brand span { font-size: .78rem; font-style: italic; opacity: .85; }
   #tabs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; justify-content: center; padding-top: 4px; }
@@ -85,14 +105,15 @@
   @keyframes unfold { from { transform: perspective(900px) rotateX(-80deg); opacity: .2; } }
 
   /* ---- minimap ---- */
-  #mapCard { position: fixed; right: 14px; bottom: calc(14px + var(--safe-b)); z-index: 9; padding: .55rem .6rem .45rem; width: 150px; }
+  #mapCard { position: fixed; right: 14px; bottom: calc(14px + var(--safe-b)); z-index: 9; padding: .55rem .6rem .45rem; width: 176px; }
   #mapCard .label { display: block; text-align: center; margin-bottom: .15rem; font-size: .62rem; }
   #map { width: 100%; height: auto; display: block; }
   #map .isle { fill: #c9744c; stroke: #5a3420; stroke-width: 1.4; stroke-linejoin: round; }
   #map .isle2 { fill: #d9946a; }
   #map .sea { stroke: rgb(74 44 28 / .2); fill: none; stroke-width: .7; stroke-dasharray: 2 3; }
   .dot { cursor: pointer; }
-  .dot circle.ring { fill: var(--page); stroke: #3b2418; stroke-width: 1.6; }
+  .dot circle.ring { fill: var(--page); stroke: #3b2418; stroke-width: 1.1; }
+  .dot:hover circle.ring { fill: #fbe7b0; }
   .dot circle.core { fill: #3b2418; }
   .dot.on circle.ring { fill: #f2c44f; }
   .dot text { font: 600 9px Georgia, serif; fill: #3b2418; letter-spacing: .05em; }
@@ -107,9 +128,10 @@
   #fiche h3 { margin: .15rem 0 0; font-size: 1.7rem; line-height: 1.1; font-weight: 600; padding-right: 2.5rem; }
   #fiche .latin { font-style: italic; opacity: .85; }
   #fiche .mg { font-size: .88rem; margin-top: .1rem; }
-  .plate { margin: .9rem 0 .7rem; height: 150px; border-radius: 2px; position: relative; overflow: hidden;
+  .plate { margin: .9rem 0 .7rem; height: 190px; border-radius: 2px; position: relative; overflow: hidden;
     background: var(--paper), #e6d6b4; box-shadow: inset 0 0 0 1px rgb(74 44 28 / .5), inset 0 0 0 5px var(--page2), inset 0 0 0 6px rgb(74 44 28 / .35); }
   .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .plate.illu img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); filter: drop-shadow(3px 5px 4px rgb(74 44 28 / .3)); }
   .facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem .8rem; font-size: .88rem; margin: .4rem 0 .7rem; }
   .facts dt { font-weight: 600; text-transform: uppercase; letter-spacing: .12em; font-size: .64rem; padding-top: .28rem; }
   .facts dd { margin: 0; }
@@ -119,7 +141,8 @@
   .stamp .txt { font-size: .82rem; line-height: 1.3; }
   #fiche p { margin: .4rem 0; font-size: .95rem; }
   .fact { margin-top: .8rem; padding: .7rem .85rem; border-radius: 2px 4px 3px 5px; background: var(--paper), #f6e4b8;
-    box-shadow: var(--cut), 1px 2px 0 #d9c08a, 1px 2px 2px rgb(74 44 28 / .35); transform: rotate(-.6deg); }
+    box-shadow: var(--cut), 1px 2px 0 #d9c08a, 1px 2px 2px rgb(74 44 28 / .35); transform: rotate(-.6deg); position: relative; padding-right: 3.2rem; }
+  .fact .flower { position: absolute; right: -14px; top: -20px; width: 62px; height: auto; transform: rotate(12deg); filter: drop-shadow(1px 2px 1px rgb(74 44 28 / .35)); }
   .fact .label { display: block; margin-bottom: .2rem; color: var(--accent); }
   .photos { margin-top: .9rem; font-size: .85rem; }
   .photos .label { display: block; margin-bottom: .35rem; }
@@ -139,6 +162,11 @@
   body.touring #hint { display: none; }
   @media (max-width: 1150px) { #tourBar { bottom: auto; top: 118px; } body.touring #toast { top: 196px; } }
   .nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 1rem; }
+  .nav .arw { border: 0; background: none; cursor: pointer; padding: 0; display: inline-flex; align-items: center; gap: .45rem; font: 600 .74rem/1 Georgia, serif;
+    letter-spacing: .13em; text-transform: uppercase; color: var(--ink); transition: transform .1s; }
+  .nav .arw img { width: 58px; height: auto; filter: drop-shadow(1px 2px 1px rgb(74 44 28 / .35)); }
+  .nav .arw:hover { transform: translateY(-1px); }
+  .nav .arw:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
 
   /* ---- carnet (modal sheet) ---- */
   #carnet { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; padding: 16px; background: rgb(28 16 10 / .35); }
@@ -146,6 +174,12 @@
   #carnet .sheet { width: min(860px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 1.4rem 1.6rem 1.3rem; animation: sheet-up .7s cubic-bezier(.65, 0, .35, 1) both; }
   @keyframes sheet-up { from { transform: translateY(105vh) rotate(-4deg); } }
   #carnet h2 { margin: 0; font-size: 1.6rem; font-weight: 600; }
+  .carnet-head { display: flex; align-items: center; gap: 1rem; }
+  .carnet-head .beach { width: 150px; height: auto; flex: none; border-radius: 3px; transform: rotate(-2deg); filter: drop-shadow(2px 3px 2px rgb(74 44 28 / .35)); }
+  .carnet-head .star { width: 44px; height: auto; flex: none; }
+  .entry { position: relative; }
+  .entry .ok { position: absolute; left: 30px; top: 22px; width: 22px; height: auto; filter: drop-shadow(1px 1px 0 rgb(74 44 28 / .3)); }
+  #toast img { height: 1.5em; width: auto; vertical-align: middle; margin: -.3em .45em -.2em 0; }
   .prog { height: 10px; margin: .6rem 0 1rem; border-radius: 2px; background: var(--page2); box-shadow: inset 0 0 0 1px rgb(74 44 28 / .55); overflow: hidden; }
   .prog i { display: block; height: 100%; background: var(--paper), #6f8f4e; transition: width .8s var(--paper-up); }
   .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem 1.2rem; }
@@ -169,6 +203,14 @@
   #toast.show { display: block; animation: pop .35s var(--paper-up) both; }
   @keyframes pop { from { transform: translateX(-50%) scale(0); } }
 
+  @media (max-width: 860px) {
+    .book { grid-template-columns: 1fr; gap: 1rem; padding: 1.3rem 1.1rem 1.1rem; width: min(560px, 94vw); max-height: calc(100dvh - 30px); overflow: auto; }
+    .book .art { max-width: 420px; margin: 0 auto; }
+    .book .plate { padding: .6rem .8rem .5rem; margin-bottom: .8rem; }
+    .book .plate .isl { display: none; }
+    .book p.lead { margin-bottom: .9rem; font-size: .88rem; }
+    .carnet-head .beach { width: 96px; }
+  }
   @media (max-width: 900px) {
     .brand span { display: none; }
     #tabs { justify-content: flex-start; }
@@ -185,7 +227,8 @@
     #regionCard p { display: none; }
     #fiche { top: auto; left: 8px; right: 8px; width: auto; height: 62dvh; bottom: calc(8px + var(--safe-b)); }
     @keyframes sheet-in { from { transform: translateY(110%) rotate(-2deg); } to { transform: none; } }
-    .plate { height: 120px; }
+    .plate { height: 140px; }
+    .carnet-head .beach { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -194,32 +237,40 @@
 <body>
 <div id="cover">
   <div class="book">
+    <div class="bunting" aria-hidden="true"><svg viewBox="0 0 1000 60" preserveAspectRatio="none">
+      <g stroke="rgb(60 30 15 / .5)" stroke-width="1"><path d="M6 6.5 L66 10.9 L38 54.8Z" fill="#f4ecdc"/><path d="M77 11.7 L137 15.5 L109 59.7Z" fill="#d9452e"/><path d="M149 16.1 L209 19.2 L181 63.7Z" fill="#2f8a46"/><path d="M220 19.7 L280 22.1 L252 67.0Z" fill="#f4ecdc"/><path d="M291 22.5 L351 24.2 L323 69.4Z" fill="#d9452e"/><path d="M363 24.5 L423 25.5 L395 71.1Z" fill="#2f8a46"/><path d="M434 25.7 L494 26.0 L466 71.9Z" fill="#f4ecdc"/><path d="M506 26.0 L566 25.7 L538 71.9Z" fill="#d9452e"/><path d="M577 25.5 L637 24.5 L609 71.1Z" fill="#2f8a46"/><path d="M649 24.2 L709 22.5 L681 69.4Z" fill="#f4ecdc"/><path d="M720 22.1 L780 19.7 L752 67.0Z" fill="#d9452e"/><path d="M791 19.2 L851 16.1 L823 63.7Z" fill="#2f8a46"/><path d="M863 15.5 L923 11.7 L895 59.7Z" fill="#f4ecdc"/><path d="M934 10.9 L994 6.5 L966 54.8Z" fill="#d9452e"/></g>
+      <path d="M0 6 Q500 46 1000 6" fill="none" stroke="#8a5a32" stroke-width="3"/></svg></div>
+    <figure class="art"><img src="assets/couverture.webp" width="1448" height="1086" alt="Livre pop-up en papier : un maki catta, un caméléon, un baobab et un ravinala au bord d’un lagon"></figure>
+    <div class="side">
     <div class="plate">
       <div class="label">Un livre animé en papier</div>
       <h1>Madagascar</h1>
       <div class="sub">Faune et flore de l’Île Rouge</div>
-      <svg id="isle" viewBox="-6 0 164 292" aria-hidden="true"></svg>
+      <img class="isl" src="assets/island.webp" alt="" width="150" height="248">
     </div>
     <p class="lead" id="coverLead"></p>
-    <button class="btn primary" id="openBtn" disabled>Le livre se prépare…</button>
-    <button class="btn" id="coverTour" hidden>▶ Visite guidée</button>
+    <div class="coverBtns">
+      <button class="bannerBtn" id="openBtn" disabled>Le livre se prépare…</button>
+      <button class="bannerBtn" id="coverTour" hidden>▶ Visite guidée</button>
+    </div>
     <div class="tiny">Glissez pour vous déplacer · molette ou pincement pour zoomer · touchez les pièces</div>
+    </div>
   </div>
 </div>
 
 <header id="top" hidden>
-  <div class="panel brand"><b>Madagascar</b><span>le carnet de l’Île Rouge</span></div>
+  <div class="panel brand"><img src="assets/island.webp" alt="" width="150" height="248"><div><b>Madagascar</b><span>le carnet de l’Île Rouge</span></div></div>
   <nav id="tabs" aria-label="Régions"></nav>
   <div class="tools">
-    <button class="btn" id="tourBtn" aria-pressed="false" title="Visite guidée automatique">▶ Visite</button>
+    <button class="btn" id="tourBtn" aria-pressed="false" title="Visite guidée automatique"><span class="pl">▶</span> <span>Visite</span></button>
     <button class="btn" id="soundBtn" aria-pressed="true" title="Couper ou remettre le son">♪ Son</button>
     <button class="btn" id="moodBtn" title="Changer l’heure du jour">☀ Jour</button>
-    <button class="btn" id="carnetBtn">Carnet <span class="count" id="count">0/0</span></button>
+    <button class="btn" id="carnetBtn"><img class="ico" src="assets/book.webp" alt="">Carnet <span class="count" id="count">0/0</span></button>
   </div>
 </header>
 
 <section id="regionCard" class="panel" hidden aria-live="polite"></section>
-<aside id="mapCard" class="panel" hidden><span class="label">Carte de l’île</span><svg id="map" viewBox="-6 0 164 292" role="group" aria-label="Carte des régions"></svg></aside>
+<aside id="mapCard" class="panel" hidden><span class="label">Carte de l’île</span><svg id="map" viewBox="0 0 100 102.4" role="group" aria-label="Carte des régions"></svg></aside>
 <aside id="fiche" class="panel" role="dialog" aria-modal="false" aria-labelledby="ficheTitle"></aside>
 <div id="carnet" role="dialog" aria-modal="true" aria-labelledby="carnetTitle"><div class="sheet panel" id="carnetSheet"></div></div>
 <div id="hint" hidden></div>

@@ -16,6 +16,17 @@ const REGION_COL = { est: '#4e7a4c', tsingy: '#8f8a80', baobabs: '#b8643e', sud:
 const COAST = [[49.27, -11.95], [49.6, -12.5], [49.95, -13.1], [50.17, -14.2], [50.25, -15.0], [50.48, -15.4], [50.2, -15.9], [49.85, -15.45], [49.65, -15.6], [49.75, -16.4], [49.45, -17.2], [49.3, -18.2], [48.95, -19.4], [48.6, -20.4], [48.2, -21.6], [47.85, -22.6], [47.6, -23.4], [47.2, -24.6], [46.9, -25.1], [46.2, -25.2], [45.5, -25.55], [45.1, -25.55], [44.4, -25.2], [43.9, -24.6], [43.65, -23.6], [43.5, -22.8], [43.3, -22.0], [43.75, -21.2], [44.25, -20.3], [44.4, -19.6], [44.2, -18.8], [43.95, -17.8], [44.35, -16.8], [44.45, -16.2], [45.2, -15.9], [46.0, -15.7], [46.5, -15.4], [47.1, -14.8], [47.45, -14.2], [47.9, -13.6], [48.3, -13.4], [48.6, -13.0], [48.9, -12.5]];
 const mp = ([lon, lat]) => [(lon - 43) * 20, (-lat - 11.5) * 20];
 const coastPath = (() => { const r = P2.rng(3); return 'M' + COAST.map((p) => mp(p).map((v) => (v + (r() - 0.5) * 1.2).toFixed(1)).join(' ')).join(' L') + ' Z'; })();
+// la mini-carte est une illustration en papier découpé (île inclinée) : les régions y sont placées à la main
+const MAP_AT = { est: [63, 47], tsingy: [42, 44], baobabs: [39, 59], sud: [38, 82] };
+function drawMap(svg) {
+  svg.innerHTML = `<image href="assets/carte.webp" x="0" y="0" width="100" height="102.4"/>`;
+  for (const r of REGIONS) {
+    const [x, y] = MAP_AT[r.id] || [50, 50], g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'dot'); g.dataset.region = r.id; g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', r.nom);
+    g.innerHTML = `<circle class="ring" cx="${x}" cy="${y}" r="4.6"/><circle class="core" cx="${x}" cy="${y}" r="1.6"/>`;
+    svg.appendChild(g);
+  }
+}
 function drawIsle(svg, { dots = false } = {}) {
   svg.innerHTML = `<path class="sea" d="${coastPath}" transform="translate(-4 3) scale(1.03)"/><path class="isle" d="${coastPath}"/>` +
     `<path class="isle isle2" d="${coastPath}" transform="translate(30 40) scale(.6)" opacity=".5" stroke="none"/>`;
@@ -28,7 +39,7 @@ function drawIsle(svg, { dots = false } = {}) {
     svg.appendChild(g);
   }
 }
-drawIsle($('#isle'));
+if ($('#isle')) drawIsle($('#isle'));
 $('#coverLead').textContent = ISLAND.intro;
 
 // ---- vignettes : la vraie pièce de papier imprimée en 2D ---------------------------------------------------------------
@@ -41,6 +52,9 @@ const THUMB_PIECE = {
   uroplatus: () => K.uroplatus(), brookesia: () => K.brookesia(), langaha: () => K.langaha(), microcebe: () => K.microcebe(), lepilemur: () => K.lepilemur(),
 };
 const thumbCache = {};
+// espèces qui ont une vraie illustration en papier découpé (assets/) : la fiche et le carnet la montrent
+const ILLU = { catta: 'catta', parson: 'cameleon', baobab: 'baobab-grand', ravinala: 'ravinala', fosa: 'fossa', zebu: 'zebu', tsingy: 'tsingy' };
+const picOf = (sp) => (ILLU[sp.id] ? `assets/${ILLU[sp.id]}.webp` : thumb(sp));
 let sheet = null;
 function thumb(sp) {
   if (thumbCache[sp.id]) return thumbCache[sp.id];
@@ -98,10 +112,11 @@ function setGoal(g) {
 
 // ---- onglets, carte des régions, carte de région -------------------------------------------------------------------
 const tabs = $('#tabs');
-const tabBtn = (id, label) => { const b = el('button', { class: 'btn', 'data-region': id, 'aria-pressed': 'false' }, label); b.onclick = () => goRegion(id); tabs.appendChild(b); };
+const TAB_ICON = { '': 'home', est: 'plant', tsingy: 'tsingy', baobabs: 'baobab', sud: 'catta-s' };
+const tabBtn = (id, label) => { const b = el('button', { class: 'btn', 'data-region': id, 'aria-pressed': 'false' }, `<img class="ico" src="assets/${TAB_ICON[id]}.webp" alt="">${label}`); b.onclick = () => goRegion(id); tabs.appendChild(b); };
 tabBtn('', 'Vue d’ensemble');
 for (const r of REGIONS) tabBtn(r.id, r.nom.replace('Forêt humide de l’Est', 'Forêt de l’Est').replace('Forêt épineuse du Sud', 'Bush épineux'));
-drawIsle($('#map'), { dots: true });
+drawMap($('#map'));
 for (const d of document.querySelectorAll('#map .dot')) {
   d.addEventListener('click', () => goRegion(d.dataset.region));
   d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRegion(d.dataset.region); } });
@@ -169,13 +184,13 @@ function openSpecies(id, fly = true) {
     <h3 id="ficheTitle">${esc(sp.nom)}</h3>
     <div class="latin">${esc(sp.latin)}</div>
     ${sp.malgache ? `<div class="mg">En malgache : <b>${esc(sp.malgache)}</b></div>` : ''}
-    <div class="plate"><img alt="${esc(sp.nom)} en papier découpé" src="${thumb(sp)}"></div>
+    <div class="plate${ILLU[sp.id] ? ' illu' : ''}"><img alt="${esc(sp.nom)} en papier découpé" src="${picOf(sp)}"></div>
     <div class="stamp"><div class="seal" style="background:${st.color}">${st.code}</div><div class="txt"><span class="label">Statut</span><br>${esc(st.label)}</div></div>
     <dl class="facts"><dt>Taille</dt><dd>${esc(sp.taille)}</dd>${sp.regime !== '—' ? `<dt>Régime</dt><dd>${esc(sp.regime)}</dd>` : ''}</dl>
     <p>${esc(sp.texte)}</p>
-    <div class="fact"><span class="label">Le saviez-vous ?</span>${esc(sp.fait)}</div>
+    <div class="fact"><img class="flower" src="assets/hibiscus.webp" alt=""><span class="label">Le saviez-vous ?</span>${esc(sp.fait)}</div>
     <div class="photos"><span class="label">Dans la réalité</span><div>${photoLinks(sp)}</div><small>Photos de naturalistes et de photographes, ouvertes dans un nouvel onglet.</small></div>
-    <div class="nav"><button class="btn" data-go="${list[(i - 1 + list.length) % list.length].id}">← Précédent</button><button class="btn" data-go="${list[(i + 1) % list.length].id}">Suivant →</button></div>`;
+    <div class="nav"><button class="arw" data-go="${list[(i - 1 + list.length) % list.length].id}"><img src="assets/arrow-left.webp" alt="">Précédent</button><button class="arw" data-go="${list[(i + 1) % list.length].id}">Suivant<img src="assets/arrow-right.webp" alt=""></button></div>`;
   fiche.querySelector('.close').onclick = () => { tourPause(true); closeFiche(true); };
   for (const b of fiche.querySelectorAll('[data-go]')) b.onclick = () => tryOpen(b.dataset.go);
   fiche.classList.remove('open'); void fiche.offsetWidth; fiche.classList.add('open'); fiche.scrollTop = 0;
@@ -190,7 +205,7 @@ function openSpecies(id, fly = true) {
   if (id === 'indri') amb.indri(1);
   if (first) {
     amb.chime(wasHidden);
-    toast(wasHidden ? `Bien vu ! Espèce cachée trouvée : ${sp.nom} (${found.size}/${SPECIES.length})` : `Nouvelle découverte : ${sp.nom} (${found.size}/${SPECIES.length})`);
+    toast(wasHidden ? `Bien vu ! Espèce cachée trouvée : ${sp.nom} (${found.size}/${SPECIES.length})` : `Nouvelle découverte : ${sp.nom} (${found.size}/${SPECIES.length})`, 2600, found.size === SPECIES.length ? 'badge-star' : 'badge-check');
   }
 }
 function closeFiche(back = true) {
@@ -204,13 +219,13 @@ function repop(f) {
   setTimeout(() => f.handles.forEach((h, i) => H.fold(h, true, i * 0.08)), 480);
 }
 let toastT = 0;
-function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+function toast(msg, ms = 2600, icon = '') { const t = $('#toast'); t.textContent = msg; if (icon) t.prepend(el('img', { src: `assets/${icon}.webp`, alt: '' })); t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 
 // ---- le carnet -----------------------------------------------------------------------------------------------------
 function openCarnet() {
   const s = $('#carnetSheet');
   s.innerHTML = `<button class="btn" style="float:right" id="carnetClose">Fermer</button>
-    <div class="label">Mon carnet de terrain</div><h2 id="carnetTitle">${found.size} espèce${found.size > 1 ? 's' : ''} découverte${found.size > 1 ? 's' : ''} sur ${SPECIES.length}</h2>
+    <div class="carnet-head"><img class="beach" src="assets/beach.webp" alt=""><div><div class="label">Mon carnet de terrain</div><h2 id="carnetTitle">${found.size} espèce${found.size > 1 ? 's' : ''} découverte${found.size > 1 ? 's' : ''} sur ${SPECIES.length}</h2></div>${found.size === SPECIES.length ? '<img class="star" src="assets/badge-star.webp" alt="Carnet complet">' : ''}</div>
     <div class="prog"><i style="width:${(found.size / SPECIES.length) * 100}%"></i></div><div class="cols"></div>
     <div class="carnet-foot"><span style="font-style:italic;font-size:.9rem">${found.size === SPECIES.length ? 'Bravo, le carnet est complet ! Misaotra betsaka !' : 'Les silhouettes grisées restent à découvrir : certaines attendent la nuit, d’autres se cachent dans le décor.'}</span>
     <button class="btn" id="carnetReset">Effacer le carnet</button></div>`;
@@ -220,7 +235,7 @@ function openCarnet() {
     for (const sp of SPECIES.filter((x) => x.region === r.id)) {
       const on = found.has(sp.id), nm = on ? esc(sp.nom) : sp.cache ? 'Espèce cachée' : sp.nuit ? '☾ À voir de nuit' : 'À découvrir…';
       const sub = on ? esc(sp.latin) : sp.cache ? esc(sp.indice) : esc(sp.type);
-      const b = el('button', { class: 'entry' + (on ? '' : ' blind') + (!on && sp.cache ? ' secret' : '') }, `<img alt="" src="${thumb(sp)}"><span class="nm">${nm}<small>${sub}</small></span>`);
+      const b = el('button', { class: 'entry' + (on ? '' : ' blind') + (!on && sp.cache ? ' secret' : '') }, `<img alt="" src="${picOf(sp)}">${on ? '<img class="ok" src="assets/badge-check.webp" alt="">' : ''}<span class="nm">${nm}<small>${sub}</small></span>`);
       b.onclick = () => { closeCarnet(); tryOpen(sp.id); };
       col.appendChild(b);
     }
@@ -392,13 +407,13 @@ const tourBar = $('#tourBar'), tourBtn = $('#tourBtn');
 function tourStart() {
   closeCarnet(); amb.start();
   tour = { i: -1, paused: false, timer: 0, end: 0, left: 0, dur: 0, wasNight: isNight };
-  tourBar.hidden = false; document.body.classList.add('touring'); tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.textContent = '■ Visite';
+  tourBar.hidden = false; document.body.classList.add('touring'); tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.firstElementChild.textContent = '■'; tourBtn.lastElementChild.textContent = 'Stop';
   tourGo(0);
 }
 function tourStop(done = false) {
   if (!tour) return;
   clearTimeout(tour.timer); tour = null;
-  tourBar.hidden = true; document.body.classList.remove('touring'); tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.textContent = '▶ Visite';
+  tourBar.hidden = true; document.body.classList.remove('touring'); tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.firstElementChild.textContent = '▶'; tourBtn.lastElementChild.textContent = 'Visite';
   if (isNight) setMood(0);
   if (done) { goRegion(null); toast(`Fin de la visite : ${found.size} espèces sur ${SPECIES.length} dans votre carnet. Veloma !`, 5000); }
 }
