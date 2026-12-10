@@ -139,7 +139,13 @@ function renderRegionCard() {
     ? `<div class="label" style="color:${REGION_COL[r.id]}">${esc(r.lieu)}</div><h2>${esc(r.nom)}</h2><p>${esc(r.texte)}</p>`
     : `<div class="label">Vue d’ensemble</div><h2>L’Île Rouge en pop-up</h2><p>Cinq milieux, ${SPECIES.length} espèces à découvrir, dont ${N_NUIT} qui ne sortent que la nuit et ${N_CACHE} si bien camouflées qu’il faudra les chercher. Choisissez une région en haut ou sur la carte, ou touchez directement une pièce de papier.</p>`;
   const chips = el('div', { class: 'chips' });
-  for (const s of list) {
+  if (!r) for (const g of REGIONS) {                                           // vue d'ensemble : une pastille par région, avec sa progression
+    const n = ofRegion(g.id).length, f = has(ofRegion(g.id).map((x) => x.id));
+    const b = el('button', { class: 'chip' + (f === n ? ' found' : ''), title: g.lieu }, `<span class="pip" style="background:${REGION_COL[g.id]}"></span>${esc(TAB_SHORT[g.id] === 'Est' ? 'Forêt de l’Est' : g.nom)} <small>${f}/${n}</small>`);
+    b.onclick = () => goRegion(g.id);
+    chips.appendChild(b);
+  }
+  else for (const s of list) {
     const hid = hiddenNow(s), label = hid ? 'Espèce cachée' : (s.nuit && !found.has(s.id) ? '☾ ' : '') + s.nom;
     const b = el('button', { class: 'chip' + (found.has(s.id) ? ' found' : '') + (hid ? ' secret' : ''), title: hid ? 'Touchez pour un indice' : s.latin }, `<span class="pip" style="background:${REGION_COL[s.region]}"></span>${hid ? '? ' : ''}${esc(label)}`);
     b.onclick = () => tryOpen(s.id);

@@ -180,9 +180,8 @@ export const SPECIES = [
   // ---- Côte et lagon -------------------------------------------------------------------------------------------------
   { id: 'baleine', region: 'lagon', type: 'faune', piece: 'humpback', at: [1, -4.5], nom: 'Baleine à bosse', malgache: 'Trozona',
     latin: 'Megaptera novaeangliae', statut: 'LC', taille: 'Jusqu’à 16 m, 30 à 40 t', regime: 'Krill, petits poissons',
-    texte: "Chaque hiver austral, les baleines à bosse quittent les eaux froides de l'Antarctique et remontent jusqu'au " +
-      "canal de Sainte-Marie pour mettre bas et s'accoupler dans une eau chaude et calme. Elles sautent hors de l'eau, " +
-      "frappent la surface de leur queue et de leurs nageoires.",
+    texte: "Chaque hiver austral, les baleines à bosse quittent l'Antarctique et remontent jusqu'au canal de " +
+      "Sainte-Marie pour mettre bas dans une eau chaude et calme. Elles sautent hors de l'eau et frappent la surface.",
     fait: "Ses nageoires pectorales mesurent jusqu'à 5 m, près d'un tiers de son corps. Les mâles chantent des chants " +
       "complexes, qui peuvent durer plus de 20 minutes et changent d'une saison à l'autre." },
   { id: 'requin', region: 'lagon', type: 'faune', piece: 'whaleShark', at: [-7, 3], nom: 'Requin-baleine', malgache: 'Marokintana',
