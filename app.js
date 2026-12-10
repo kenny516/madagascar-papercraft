@@ -4,6 +4,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { REGIONS, SPECIES, STATUTS, ISLAND } from './data.js';
 import * as K from './pieces.js';
 import { Ambience } from './sound.js';
+import { track } from './analytics.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; };
@@ -156,6 +157,7 @@ function goRegion(id) {
   else { const r = REG[id]; setGoal({ x: r.x, z: r.z + 2, y: 1.5, dist: narrow() ? 60 : 50, pitch: 47, azim: 0 }); }
   renderRegionCard();
   hintIdle();
+  if (id) track('region_vue', { region: id });
 }
 
 // ---- la fiche d'une espèce ---------------------------------------------------------------------------------------------
@@ -212,8 +214,10 @@ function openSpecies(id, fly = true) {
   }
   if (!(sp.nuit && !isNight)) repop(f);                                       // un nocturne reste couché le jour
   if (id === 'indri') amb.indri(1);
+  track('fiche_ouverte', { espece: id, region: sp.region, nouvelle: first, visite: !!tour });
   if (first) {
     amb.chime(wasHidden);
+    track('espece_decouverte', { espece: id, region: sp.region, cachee: wasHidden, total: found.size });
     toast(wasHidden ? `Bien vu ! Espèce cachée trouvée : ${sp.nom} (${found.size}/${SPECIES.length})` : `Nouvelle découverte : ${sp.nom} (${found.size}/${SPECIES.length})`, 2600, found.size === SPECIES.length ? 'badge-star' : 'badge-check');
   }
 }
@@ -253,6 +257,7 @@ function openCarnet() {
   s.querySelector('#carnetClose').onclick = closeCarnet;
   s.querySelector('#carnetReset').onclick = () => { found.clear(); save(); updateCount(); renderRegionCard(); openCarnet(); };
   $('#carnet').classList.add('open'); s.querySelector('#carnetClose').focus();
+  track('carnet_ouvert', { trouvees: found.size });
 }
 const closeCarnet = () => $('#carnet').classList.remove('open');
 $('#carnetBtn').onclick = openCarnet;
@@ -268,6 +273,7 @@ function setMood(i) {
   const stepMood = (now) => { const k = Math.min(1, (now - t0) / 1600); H.mixMood(from, to, k * k * (3 - 2 * k)); if (k < 1) moodAnim = requestAnimationFrame(stepMood); };
   moodAnim = requestAnimationFrame(stepMood);
   applyNight(to === 'night');
+  track('ambiance', { ambiance: to });
   if (to === 'night') toast('La nuit tombe : l’aye-aye, le microcèbe et le lépilémur se réveillent. Tendez l’oreille…', 4200);
 }
 $('#moodBtn').onclick = () => setMood((moodI + 1) % MOODS.length);
@@ -395,6 +401,7 @@ for (const b of document.querySelectorAll('.coverMood button')) b.onclick = () =
 function openBook() {
   if (!$('#cover') || $('#cover').classList.contains('gone')) return;
   $('#cover').classList.add('gone');
+  track('livre_ouvert', { ambiance: MOODS[coverMood][0] });
   if (coverMood !== moodI) setMood(coverMood);
   for (const id of ['#top', '#regionCard', '#mapCard', '#hint']) $(id).hidden = false;
   syncTop();
@@ -427,12 +434,15 @@ function tourStart() {
   tour = { i: -1, paused: false, timer: 0, end: 0, left: 0, dur: 0, wasNight: isNight };
   tourBar.hidden = false; document.body.classList.add('touring'); tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.firstElementChild.src = 'assets/i-close.webp'; tourBtn.lastElementChild.textContent = 'Stop';
   tourGo(0);
+  track('visite_demarree');
 }
 function tourStop(done = false) {
   if (!tour) return;
+  const etape = tour.i;
   clearTimeout(tour.timer); tour = null;
   tourBar.hidden = true; document.body.classList.remove('touring'); tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.firstElementChild.src = 'assets/i-play.webp'; tourBtn.lastElementChild.textContent = 'Visite';
   if (isNight) setMood(0);
+  track(done ? 'visite_terminee' : 'visite_arretee', { etape });
   if (done) { goRegion(null); toast(`Fin de la visite : ${found.size} espèces sur ${SPECIES.length} dans votre carnet. Veloma !`, 5000); }
 }
 function tourSchedule(ms) {
