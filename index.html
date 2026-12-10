@@ -335,15 +335,15 @@
     #regionCard h2 { font-size: 1.05rem; }
     .chip { font-size: .72rem; }
     #fiche { top: calc(var(--topH, 50px) + 6px); left: 8px; right: 8px; bottom: auto; width: auto; max-height: calc(100dvh - var(--topH, 50px) - 14px); padding: .7rem 1rem .7rem; }
-    #fiche.open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 1.1rem; align-content: start; }
-    #fiche .fbody, #fiche .fb { display: contents; }
-    #fiche .kicker, #fiche h3, #fiche .latin, #fiche .mg, #fiche .fa { grid-column: 1; }
-    #fiche h3 { font-size: 1.2rem; padding-right: 0; }
-    #fiche .fa { grid-row: 5; }
-    #fiche .fb > p { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; font-size: .84rem; line-height: 1.4; }
-    #fiche .fact { grid-column: 3; grid-row: 1 / span 3; margin-top: 2.6rem; align-self: start; font-size: .82rem; line-height: 1.38; }
-    #fiche .photos { grid-column: 3; grid-row: 4; }
-    #fiche .nav { grid-column: 3; grid-row: 5; align-self: start; }
+    #fiche.open { columns: 3; column-gap: 1.2rem; column-fill: balance; }
+    #fiche .fbody, #fiche .fa, #fiche .fb { display: contents; }
+    #fiche .kicker { padding-right: 2.6rem; }
+    #fiche h3 { font-size: 1.15rem; padding-right: 0; }
+    #fiche .plate, #fiche .fact, #fiche .nav, #fiche .photos, #fiche .facts { break-inside: avoid; }
+    #fiche p { margin-top: 0; font-size: .84rem; line-height: 1.4; }
+    #fiche .fact { font-size: .82rem; line-height: 1.38; margin-top: 1.2rem; }
+    #fiche .photos { margin-top: .5rem; }
+    #fiche .nav { margin-top: .5rem; }
     #fiche .nav .arw { font-size: .62rem; }
     #fiche .nav .arw img { width: 38px; }
     #fiche .plate { height: 96px; margin: .4rem 0 .3rem; }
