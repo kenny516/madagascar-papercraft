@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Madagascar en pop-up · faune et flore de l’Île Rouge</title>
 <meta name="description" content="Un livre animé en papier pour découvrir la faune et la flore de Madagascar : forêt humide, tsingy, baobabs et forêt épineuse.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18 3c3 1 4 4 3 8-1 5-2 9-5 14-2 3-5 4-6 2-1-3 1-6 2-9 1-4 1-9 3-12 1-2 2-3 3-3z' fill='%23b8643e' stroke='%233b2418' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root {
     --ink: #4a2c1c; --page: #efe0c2; --page2: #f4ead6; --core: #fbf6ea; --accent: #a4512f; --surround: #2a1a12;
@@ -53,10 +54,21 @@
   .book p.lead { color: #fbf1e0; font-size: .95rem; max-width: 40ch; margin: 0 auto 1.4rem; }
   .book .art { margin: 0; border-radius: 3px; overflow: hidden; line-height: 0; background: #f0d3b4;
     box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), 8px 12px 24px rgb(0 0 0 / .3); transform: rotate(-.6deg); }
-  .book .art img { width: 100%; height: auto; display: block; }
+  .book .art { position: relative; aspect-ratio: 4 / 3; }
+  .book .art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .9s; }
+  .book .art img.night { position: absolute; inset: 0; opacity: 0; }
+  .book.nuit .art img.night { opacity: 1; }
+  .book { transition: background-color .9s; }
+  .book.nuit { background-color: #2c3a66; }
+  .coverMood { display: inline-flex; gap: 4px; margin-top: .9rem; padding: 4px; border-radius: 6px; background: rgb(0 0 0 / .18); }
+  .coverMood button { border: 0; background: none; color: #fbf1e0; font: 600 .7rem/1 Georgia, serif; letter-spacing: .12em; text-transform: uppercase;
+    padding: .35em .7em .35em .4em; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: .4em; opacity: .7; }
+  .coverMood button img { width: 26px; height: 26px; object-fit: contain; }
+  .coverMood button[aria-pressed="true"] { background: rgb(251 246 234 / .2); opacity: 1; }
+  .coverMood button:focus-visible { outline: 2px dashed #fbf1e0; }
   .book .side { min-width: 0; }
   .book .plate { width: 100%; position: relative; height: auto; overflow: visible; }
-  .book .plate .isl { position: static; width: 46px; height: auto; display: block; margin: .5rem auto 0; }
+  .book .plate .isl { position: static; width: 46px; border-radius: 8px; height: auto; display: block; margin: .5rem auto 0; }
   .bunting { position: absolute; left: 4%; right: 4%; top: -14px; height: 54px; pointer-events: none; z-index: 2; }
   .bunting svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / .35)); }
   .bannerBtn { border: 0; cursor: pointer; font: 600 .86rem/1 Georgia, 'Times New Roman', serif; letter-spacing: .12em; text-transform: uppercase;
@@ -80,6 +92,9 @@
   .brand img { width: 24px; height: auto; transform: rotate(-6deg); filter: drop-shadow(1px 1px 0 rgb(74 44 28 / .3)); }
   .btn .ico { height: 1.75em; width: auto; vertical-align: middle; margin: -.6em .4em -.5em -.15em; }
   .btn .ico.sm { height: 1.4em; }
+  #soundBtn[aria-pressed="false"] .ico { filter: grayscale(1) opacity(.55); }
+  #fiche .close { padding: 0; background: none; box-shadow: none; }
+  #fiche .close img { width: 34px; height: auto; display: block; filter: drop-shadow(1px 2px 1px rgb(74 44 28 / .35)); }
   .brand b { display: block; font-size: 1.15rem; letter-spacing: .05em; line-height: 1.1; }
   .brand span { font-size: .78rem; font-style: italic; opacity: .85; }
   #tabs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; justify-content: center; padding-top: 4px; }
@@ -240,19 +255,20 @@
     <div class="bunting" aria-hidden="true"><svg viewBox="0 0 1000 60" preserveAspectRatio="none">
       <g stroke="rgb(60 30 15 / .5)" stroke-width="1"><path d="M6 6.5 L66 10.9 L38 54.8Z" fill="#f4ecdc"/><path d="M77 11.7 L137 15.5 L109 59.7Z" fill="#d9452e"/><path d="M149 16.1 L209 19.2 L181 63.7Z" fill="#2f8a46"/><path d="M220 19.7 L280 22.1 L252 67.0Z" fill="#f4ecdc"/><path d="M291 22.5 L351 24.2 L323 69.4Z" fill="#d9452e"/><path d="M363 24.5 L423 25.5 L395 71.1Z" fill="#2f8a46"/><path d="M434 25.7 L494 26.0 L466 71.9Z" fill="#f4ecdc"/><path d="M506 26.0 L566 25.7 L538 71.9Z" fill="#d9452e"/><path d="M577 25.5 L637 24.5 L609 71.1Z" fill="#2f8a46"/><path d="M649 24.2 L709 22.5 L681 69.4Z" fill="#f4ecdc"/><path d="M720 22.1 L780 19.7 L752 67.0Z" fill="#d9452e"/><path d="M791 19.2 L851 16.1 L823 63.7Z" fill="#2f8a46"/><path d="M863 15.5 L923 11.7 L895 59.7Z" fill="#f4ecdc"/><path d="M934 10.9 L994 6.5 L966 54.8Z" fill="#d9452e"/></g>
       <path d="M0 6 Q500 46 1000 6" fill="none" stroke="#8a5a32" stroke-width="3"/></svg></div>
-    <figure class="art"><img src="assets/couverture.webp" width="1448" height="1086" alt="Livre pop-up en papier : un maki catta, un caméléon, un baobab et un ravinala au bord d’un lagon"></figure>
+    <figure class="art"><img class="night" src="assets/couverture-nuit.webp" alt="" aria-hidden="true"><img class="day" src="assets/couverture.webp" width="1448" height="1086" alt="Livre pop-up en papier : un maki catta, un caméléon, un baobab et un ravinala au bord d’un lagon"></figure>
     <div class="side">
     <div class="plate">
       <div class="label">Un livre animé en papier</div>
       <h1>Madagascar</h1>
       <div class="sub">Faune et flore de l’Île Rouge</div>
-      <img class="isl" src="assets/island.webp" alt="" width="150" height="248">
+      <img class="isl" src="apple-touch-icon.png" alt="" width="180" height="180">
     </div>
     <p class="lead" id="coverLead"></p>
     <div class="coverBtns">
       <button class="bannerBtn" id="openBtn" disabled>Le livre se prépare…</button>
-      <button class="bannerBtn" id="coverTour" hidden>▶ Visite guidée</button>
+      <button class="bannerBtn" id="coverTour" hidden><img src="assets/i-play.webp" alt="">Visite guidée</button>
     </div>
+    <div class="coverMood" role="group" aria-label="Moment de la visite"><button data-m="0" aria-pressed="true"><img src="assets/sun.webp" alt="">Jour</button><button data-m="1" aria-pressed="false"><img src="assets/sunset.webp" alt="">Couchant</button><button data-m="2" aria-pressed="false"><img src="assets/moon.webp" alt="">Nuit</button></div>
     <div class="tiny">Glissez pour vous déplacer · molette ou pincement pour zoomer · touchez les pièces</div>
     </div>
   </div>
@@ -262,9 +278,9 @@
   <div class="panel brand"><img src="assets/island.webp" alt="" width="150" height="248"><div><b>Madagascar</b><span>le carnet de l’Île Rouge</span></div></div>
   <nav id="tabs" aria-label="Régions"></nav>
   <div class="tools">
-    <button class="btn" id="tourBtn" aria-pressed="false" title="Visite guidée automatique"><span class="pl">▶</span> <span>Visite</span></button>
-    <button class="btn" id="soundBtn" aria-pressed="true" title="Couper ou remettre le son">♪ Son</button>
-    <button class="btn" id="moodBtn" title="Changer l’heure du jour">☀ Jour</button>
+    <button class="btn" id="tourBtn" aria-pressed="false" title="Visite guidée automatique"><img class="ico" src="assets/i-play.webp" alt=""><span>Visite</span></button>
+    <button class="btn" id="soundBtn" aria-pressed="true" title="Couper ou remettre le son"><img class="ico" src="assets/speaker.webp" alt=""><span>Son</span></button>
+    <button class="btn" id="moodBtn" title="Changer l’heure du jour"><img class="ico" src="assets/sun.webp" alt=""><span>Jour</span></button>
     <button class="btn" id="carnetBtn"><img class="ico" src="assets/book.webp" alt="">Carnet <span class="count" id="count">0/0</span></button>
   </div>
 </header>

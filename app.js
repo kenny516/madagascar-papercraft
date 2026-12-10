@@ -53,7 +53,9 @@ const THUMB_PIECE = {
 };
 const thumbCache = {};
 // espèces qui ont une vraie illustration en papier découpé (assets/) : la fiche et le carnet la montrent
-const ILLU = { catta: 'catta', parson: 'cameleon', baobab: 'baobab-grand', ravinala: 'ravinala', fosa: 'fossa', zebu: 'zebu', tsingy: 'tsingy' };
+const ILLU = { catta: 'catta', parson: 'cameleon', baobab: 'baobab-grand', ravinala: 'ravinala', fosa: 'fossa', zebu: 'zebu', tsingy: 'tsingy',
+  indri: 'indri', ayeaye: 'ayeaye', decken: 'decken', tortue: 'tortue', langaha: 'langaha', uroplatus: 'uroplatus', brookesia: 'brookesia',
+  orchidee: 'orchidee', lepilemur: 'lepilemur', microcebe: 'microcebe', didierea: 'didierea', fougere: 'fougere', aloe: 'aloe', pachypodium: 'pachypodium' };
 const picOf = (sp) => (ILLU[sp.id] ? `assets/${ILLU[sp.id]}.webp` : thumb(sp));
 let sheet = null;
 function thumb(sp) {
@@ -92,7 +94,7 @@ const THREE = H.THREE, canvas = H.renderer.domElement;
 canvas.setAttribute('aria-label', 'Diorama de Madagascar en papier');
 H.sound.setMuted(muted);
 const soundBtn = $('#soundBtn');
-const paintSound = () => { soundBtn.textContent = muted ? '♪ Son coupé' : '♪ Son'; soundBtn.setAttribute('aria-pressed', String(!muted)); };
+const paintSound = () => { soundBtn.lastElementChild.textContent = muted ? 'Muet' : 'Son'; soundBtn.setAttribute('aria-pressed', String(!muted)); };
 paintSound();
 soundBtn.onclick = () => {
   muted = !muted; amb.start(); amb.setMuted(muted); H.sound.setMuted(muted); paintSound();
@@ -162,10 +164,10 @@ function photoLinks(sp) {
 // depuis une liste (pastilles, carnet, précédent / suivant) : un caché donne un indice, un nocturne attend la nuit
 function tryOpen(id) {
   const sp = SP[id];
-  if (hiddenNow(sp)) { if (state.region !== sp.region) goRegion(sp.region); toast(`Indice : ${sp.indice}`, 6000); return; }
+  if (hiddenNow(sp)) { if (state.region !== sp.region) goRegion(sp.region); toast(`Indice : ${sp.indice}`, 6000, 'i-info'); return; }
   if (sp.nuit && !isNight && !found.has(id)) {
     if (state.region !== sp.region) goRegion(sp.region);
-    toast(`Cet animal ne sort qu’à la nuit tombée : passez en mode Nuit (☾) en haut de l’écran.`, 4200); return;
+    toast(`Cet animal ne sort qu’à la nuit tombée : passez en mode Nuit en haut de l’écran.`, 4200, 'moon'); return;
   }
   openSpecies(id, true);
 }
@@ -179,7 +181,7 @@ function openSpecies(id, fly = true) {
   renderRegionCard();
   const st = STATUTS[sp.statut], list = SPECIES.filter((s) => s.region === sp.region), i = list.indexOf(sp);
   fiche.innerHTML = `
-    <button class="btn close" aria-label="Fermer la fiche">✕</button>
+    <button class="btn close" aria-label="Fermer la fiche"><img src="assets/i-close.webp" alt=""></button>
     <div class="label kicker" style="color:${REGION_COL[sp.region]}">${esc(REG[sp.region].nom)} · ${sp.type}</div>
     <h3 id="ficheTitle">${esc(sp.nom)}</h3>
     <div class="latin">${esc(sp.latin)}</div>
@@ -250,11 +252,11 @@ $('#carnetBtn').onclick = openCarnet;
 $('#carnet').addEventListener('click', (e) => { if (e.target.id === 'carnet') closeCarnet(); });
 
 // ---- l'heure du jour ------------------------------------------------------------------------------------------------
-const MOODS = [['day', '☀ Jour', 0], ['golden', '◐ Couchant', 0.2], ['night', '☾ Nuit', 1]];
+const MOODS = [['day', 'Jour', 0, 'sun'], ['golden', 'Couchant', 0.2, 'sunset'], ['night', 'Nuit', 1, 'moon']];
 let moodI = 0, moodNow = 'day', moodAnim = 0;
 function setMood(i) {
-  const from = moodNow; moodI = i; const [to, label, night] = MOODS[moodI];
-  $('#moodBtn').textContent = label; moodNow = to; setNightLife(night);
+  const from = moodNow; moodI = i; const [to, label, night, icon] = MOODS[moodI];
+  $('#moodBtn').innerHTML = `<img class="ico" src="assets/${icon}.webp" alt=""><span>${label}</span>`; moodNow = to; setNightLife(night);
   cancelAnimationFrame(moodAnim); const t0 = performance.now();
   const stepMood = (now) => { const k = Math.min(1, (now - t0) / 1600); H.mixMood(from, to, k * k * (3 - 2 * k)); if (k < 1) moodAnim = requestAnimationFrame(stepMood); };
   moodAnim = requestAnimationFrame(stepMood);
@@ -376,8 +378,17 @@ addEventListener('keydown', (e) => {
 });
 
 // ---- ouvrir le livre -------------------------------------------------------------------------------------------------
+const Q = new URLSearchParams(location.search);
+let coverMood = Q.has('night') ? 2 : (new Date().getHours() >= 19 || new Date().getHours() < 6) ? 2 : 0;
+function paintCoverMood() {
+  for (const b of document.querySelectorAll('.coverMood button')) b.setAttribute('aria-pressed', String(+b.dataset.m === coverMood));
+  $('.book')?.classList.toggle('nuit', coverMood === 2);
+}
+for (const b of document.querySelectorAll('.coverMood button')) b.onclick = () => { coverMood = +b.dataset.m; paintCoverMood(); };
 function openBook() {
+  if (!$('#cover') || $('#cover').classList.contains('gone')) return;
   $('#cover').classList.add('gone');
+  if (coverMood !== moodI) setMood(coverMood);
   for (const id of ['#top', '#regionCard', '#mapCard', '#hint']) $(id).hidden = false;
   renderRegionCard(); hintIdle();
   amb.start(); H.sound.unlock();
@@ -387,10 +398,9 @@ function openBook() {
 }
 openBtn.onclick = openBook;
 openBtn.focus();
-const Q = new URLSearchParams(location.search);
+paintCoverMood();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (!$('#cover')) amb.start(); }, { capture: true });
 if (Q.has('open')) openBook();
-if (Q.has('night')) setMood(2);
 if (Q.get('region')) goRegion(Q.get('region'));
 if (Q.get('species')) setTimeout(() => openSpecies(Q.get('species'), true), 50);
 // le fond sonore suit le milieu que l'on regarde (même en glissant librement sur la page)
@@ -407,13 +417,13 @@ const tourBar = $('#tourBar'), tourBtn = $('#tourBtn');
 function tourStart() {
   closeCarnet(); amb.start();
   tour = { i: -1, paused: false, timer: 0, end: 0, left: 0, dur: 0, wasNight: isNight };
-  tourBar.hidden = false; document.body.classList.add('touring'); tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.firstElementChild.textContent = '■'; tourBtn.lastElementChild.textContent = 'Stop';
+  tourBar.hidden = false; document.body.classList.add('touring'); tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.firstElementChild.src = 'assets/i-close.webp'; tourBtn.lastElementChild.textContent = 'Stop';
   tourGo(0);
 }
 function tourStop(done = false) {
   if (!tour) return;
   clearTimeout(tour.timer); tour = null;
-  tourBar.hidden = true; document.body.classList.remove('touring'); tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.firstElementChild.textContent = '▶'; tourBtn.lastElementChild.textContent = 'Visite';
+  tourBar.hidden = true; document.body.classList.remove('touring'); tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.firstElementChild.src = 'assets/i-play.webp'; tourBtn.lastElementChild.textContent = 'Visite';
   if (isNight) setMood(0);
   if (done) { goRegion(null); toast(`Fin de la visite : ${found.size} espèces sur ${SPECIES.length} dans votre carnet. Veloma !`, 5000); }
 }
