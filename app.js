@@ -1,7 +1,7 @@
 // L'interface du livre : couverture, onglets des régions, mini-carte, fiches des espèces, carnet de découvertes,
 // sélection des pièces dans la scène 3D, déplacements de la caméra et heure du jour.
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
-import { REGIONS, SPECIES, STATUTS, ISLAND } from './data.js';
+import { REGIONS, SPECIES, STATUTS, ISLAND, QUIZ } from './data.js';
 import * as K from './pieces.js';
 import { Ambience } from './sound.js';
 import { track } from './analytics.js';
@@ -11,14 +11,14 @@ const el = (tag, attrs = {}, html = '') => { const e = document.createElement(ta
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const REG = Object.fromEntries(REGIONS.map((r) => [r.id, r]));
 const SP = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
-const REGION_COL = { est: '#4e7a4c', tsingy: '#8f8a80', baobabs: '#b8643e', sud: '#d9a441' };
+const REGION_COL = { est: '#4e7a4c', tsingy: '#8f8a80', baobabs: '#b8643e', sud: '#d9a441', lagon: '#3f7d86' };
 
 // ---- la carte de l'île (dessinée à la main en longitude / latitude) --------------------------------------------------
 const COAST = [[49.27, -11.95], [49.6, -12.5], [49.95, -13.1], [50.17, -14.2], [50.25, -15.0], [50.48, -15.4], [50.2, -15.9], [49.85, -15.45], [49.65, -15.6], [49.75, -16.4], [49.45, -17.2], [49.3, -18.2], [48.95, -19.4], [48.6, -20.4], [48.2, -21.6], [47.85, -22.6], [47.6, -23.4], [47.2, -24.6], [46.9, -25.1], [46.2, -25.2], [45.5, -25.55], [45.1, -25.55], [44.4, -25.2], [43.9, -24.6], [43.65, -23.6], [43.5, -22.8], [43.3, -22.0], [43.75, -21.2], [44.25, -20.3], [44.4, -19.6], [44.2, -18.8], [43.95, -17.8], [44.35, -16.8], [44.45, -16.2], [45.2, -15.9], [46.0, -15.7], [46.5, -15.4], [47.1, -14.8], [47.45, -14.2], [47.9, -13.6], [48.3, -13.4], [48.6, -13.0], [48.9, -12.5]];
 const mp = ([lon, lat]) => [(lon - 43) * 20, (-lat - 11.5) * 20];
 const coastPath = (() => { const r = P2.rng(3); return 'M' + COAST.map((p) => mp(p).map((v) => (v + (r() - 0.5) * 1.2).toFixed(1)).join(' ')).join(' L') + ' Z'; })();
 // la mini-carte est une illustration en papier découpé (île inclinée) : les régions y sont placées à la main
-const MAP_AT = { est: [63, 47], tsingy: [42, 44], baobabs: [39, 59], sud: [38, 82] };
+const MAP_AT = { est: [63, 47], tsingy: [42, 44], baobabs: [39, 59], sud: [38, 82], lagon: [72, 34] };
 function drawMap(svg) {
   svg.innerHTML = `<image href="assets/carte.webp" x="0" y="0" width="100" height="102.4"/>`;
   for (const r of REGIONS) {
@@ -51,6 +51,8 @@ const THUMB_PIECE = {
   zebu: () => K.zebu(3, { coat: '#ddd0b6' }), fossa: () => K.fossa(), catta: () => K.catta(1), tortoise: () => K.tortoise(),
   didierea: () => K.didierea(71, { h: 9 }), aloeHero: () => K.aloe(41, { h: 4.4, tall: true }),
   uroplatus: () => K.uroplatus(), brookesia: () => K.brookesia(), langaha: () => K.langaha(), microcebe: () => K.microcebe(), lepilemur: () => K.lepilemur(),
+  humpback: () => K.humpback(), whaleShark: () => K.whaleShark(), seaTurtle: () => K.seaTurtle(), mangrove: () => K.mangrove(63, { h: 7 }),
+  coral: () => K.coral(65), clownfish: () => K.clownfish(), ghostCrab: () => K.ghostCrab(),
 };
 const thumbCache = {};
 // espèces qui ont une vraie illustration en papier découpé (assets/) : la fiche et le carnet la montrent
@@ -118,8 +120,8 @@ const tabs = $('#tabs');
 const topBar = $('#top');
 const syncTop = () => { if (!topBar.hidden) document.documentElement.style.setProperty('--topH', Math.round(topBar.getBoundingClientRect().bottom) + 'px'); };
 new ResizeObserver(syncTop).observe(topBar); addEventListener('resize', syncTop);
-const TAB_ICON = { '': 'home', est: 'plant', tsingy: 'tsingy', baobabs: 'baobab', sud: 'catta-s' };
-const TAB_SHORT = { '': 'L’île', est: 'Est', tsingy: 'Tsingy', baobabs: 'Baobabs', sud: 'Sud' };
+const TAB_ICON = { '': 'home', est: 'plant', tsingy: 'tsingy', baobabs: 'baobab', sud: 'catta-s', lagon: 'beach' };
+const TAB_SHORT = { '': 'L’île', est: 'Est', tsingy: 'Tsingy', baobabs: 'Baobabs', sud: 'Sud', lagon: 'Lagon' };
 const tabBtn = (id, label) => { const b = el('button', { class: 'btn', 'data-region': id, 'aria-pressed': 'false', title: label }, `<img class="ico" src="assets/${TAB_ICON[id]}.webp" alt=""><span class="lg">${label}</span><span class="sh">${TAB_SHORT[id]}</span>`); b.onclick = () => goRegion(id); tabs.appendChild(b); };
 tabBtn('', 'Vue d’ensemble');
 for (const r of REGIONS) tabBtn(r.id, r.nom.replace('Forêt humide de l’Est', 'Forêt de l’Est').replace('Forêt épineuse du Sud', 'Bush épineux'));
@@ -135,7 +137,7 @@ function renderRegionCard() {
   const list = r ? SPECIES.filter((s) => s.region === r.id) : SPECIES;
   card.innerHTML = r
     ? `<div class="label" style="color:${REGION_COL[r.id]}">${esc(r.lieu)}</div><h2>${esc(r.nom)}</h2><p>${esc(r.texte)}</p>`
-    : `<div class="label">Vue d’ensemble</div><h2>L’Île Rouge en pop-up</h2><p>Quatre milieux, ${SPECIES.length} espèces à découvrir, dont ${N_NUIT} qui ne sortent que la nuit et ${N_CACHE} si bien camouflées qu’il faudra les chercher. Choisissez une région en haut ou sur la carte, ou touchez directement une pièce de papier.</p>`;
+    : `<div class="label">Vue d’ensemble</div><h2>L’Île Rouge en pop-up</h2><p>Cinq milieux, ${SPECIES.length} espèces à découvrir, dont ${N_NUIT} qui ne sortent que la nuit et ${N_CACHE} si bien camouflées qu’il faudra les chercher. Choisissez une région en haut ou sur la carte, ou touchez directement une pièce de papier.</p>`;
   const chips = el('div', { class: 'chips' });
   for (const s of list) {
     const hid = hiddenNow(s), label = hid ? 'Espèce cachée' : (s.nuit && !found.has(s.id) ? '☾ ' : '') + s.nom;
@@ -144,6 +146,7 @@ function renderRegionCard() {
     chips.appendChild(b);
   }
   card.appendChild(chips);
+  if (r && QUIZ[r.id]) card.appendChild(quizRow(r.id));
   card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
   for (const b of tabs.children) b.setAttribute('aria-pressed', String((b.dataset.region || null) === state.region));
   for (const d of document.querySelectorAll('#map .dot')) d.classList.toggle('on', d.dataset.region === state.region);
@@ -214,11 +217,15 @@ function openSpecies(id, fly = true) {
   }
   if (!(sp.nuit && !isNight)) repop(f);                                       // un nocturne reste couché le jour
   if (id === 'indri') amb.indri(1);
+  if (id === 'baleine') amb.whale(1);
   track('fiche_ouverte', { espece: id, region: sp.region, nouvelle: first, visite: !!tour });
   if (first) {
     amb.chime(wasHidden);
     track('espece_decouverte', { espece: id, region: sp.region, cachee: wasHidden, total: found.size });
     toast(wasHidden ? `Bien vu ! Espèce cachée trouvée : ${sp.nom} (${found.size}/${SPECIES.length})` : `Nouvelle découverte : ${sp.nom} (${found.size}/${SPECIES.length})`, 2600, found.size === SPECIES.length ? 'badge-star' : 'badge-check');
+    const reg = sp.region;
+    if (regionDone(reg)) later(() => { toast(`Région complète : ${REG[reg].nom} ! Le quiz de la région est débloqué.`, 4200, 'badge-star'); amb.chime(true); });
+    checkMissions();
   }
 }
 function closeFiche(back = true) {
@@ -231,21 +238,117 @@ function repop(f) {
   f.handles.forEach((h, i) => H.fold(h, false, i * 0.03));
   setTimeout(() => f.handles.forEach((h, i) => H.fold(h, true, i * 0.08)), 480);
 }
-let toastT = 0;
-function toast(msg, ms = 2600, icon = '') { const t = $('#toast'); t.textContent = msg; if (icon) t.prepend(el('img', { src: `assets/${icon}.webp`, alt: '' })); t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+let toastT = 0, toastEnd = 0, queueEnd = 0;
+// un message après ceux déjà affichés (une découverte, puis une région complète, puis une mission…)
+function later(fn, ms = 4400) { const now = performance.now(), at = Math.max(now, toastEnd, queueEnd); queueEnd = at + ms; setTimeout(fn, at - now + 200); }
+function toast(msg, ms = 2600, icon = '') { toastEnd = performance.now() + ms; const t = $('#toast'); t.textContent = msg; if (icon) t.prepend(el('img', { src: `assets/${icon}.webp`, alt: '' })); t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+
+// ---- missions, badges et quiz (progression gardée entre les visites) ---------------------------------------------------
+const PKEY = 'mada-popup-progres-v1';
+const prog = (() => { try { return { done: [], quiz: {}, tour: false, ...JSON.parse(localStorage.getItem(PKEY) || '{}') }; } catch { return { done: [], quiz: {}, tour: false }; } })();
+const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(prog)); } catch { /* stockage indisponible */ } };
+const ofRegion = (id) => SPECIES.filter((s) => s.region === id);
+const regionDone = (id) => ofRegion(id).every((s) => found.has(s.id));
+const has = (ids) => ids.filter((id) => found.has(id)).length;
+const ids = (f) => SPECIES.filter(f).map((s) => s.id);
+const LEMURS = ['indri', 'ayeaye', 'decken', 'microcebe', 'catta', 'lepilemur'];
+const QUIZ_OK = () => REGIONS.filter((r) => prog.quiz[r.id] === QUIZ[r.id].length).length;
+// chaque mission : [fait, objectif] ; l'image du badge viendra de assets/badges/<id>.webp quand elle existera
+const MISSIONS = [
+  { id: 'premiers-pas', nom: 'Premiers pas', desc: 'Découvrir 5 espèces', p: () => [found.size, 5] },
+  { id: 'lemuriens', nom: 'Ami des lémuriens', desc: 'Rencontrer les 6 lémuriens', p: () => [has(LEMURS), LEMURS.length] },
+  { id: 'nuit', nom: 'Œil de nuit', desc: 'Observer toutes les espèces nocturnes', p: () => [has(ids((s) => s.nuit)), N_NUIT] },
+  { id: 'caches', nom: 'Œil de lynx', desc: 'Trouver toutes les espèces cachées', p: () => [has(ids((s) => s.cache)), N_CACHE] },
+  { id: 'botaniste', nom: 'Botaniste', desc: 'Découvrir toutes les plantes', p: () => { const f = ids((s) => s.type === 'flore'); return [has(f), f.length]; } },
+  { id: 'gardien', nom: 'Gardien de l’île', desc: 'Rencontrer les espèces en danger critique', p: () => { const f = ids((s) => s.statut === 'CR'); return [has(f), f.length]; } },
+  { id: 'lagon', nom: 'Cap sur le lagon', desc: 'Explorer toute la côte et le lagon', p: () => [has(ids((s) => s.region === 'lagon')), ofRegion('lagon').length] },
+  { id: 'explorateur', nom: 'Grand explorateur', desc: 'Compléter les cinq régions', p: () => [REGIONS.filter((r) => regionDone(r.id)).length, REGIONS.length] },
+  { id: 'bon-eleve', nom: 'Bon élève', desc: 'Réussir un quiz sans faute', p: () => [Math.min(1, QUIZ_OK()), 1] },
+  { id: 'savant', nom: 'Savant', desc: 'Réussir les cinq quiz sans faute', p: () => [QUIZ_OK(), REGIONS.length] },
+  { id: 'guide', nom: 'Suivez le guide', desc: 'Suivre la visite guidée jusqu’au bout', p: () => [prog.tour ? 1 : 0, 1] },
+  { id: 'carnet-complet', nom: 'Carnet complet', desc: 'Découvrir toutes les espèces', p: () => [found.size, SPECIES.length] },
+];
+const BADGE_ART = new Set([]);                                                 // badges illustrés disponibles dans assets/badges/
+const badgeSrc = (m) => (BADGE_ART.has(m.id) ? `assets/badges/${m.id}.webp` : m.id === 'carnet-complet' || m.id === 'savant' || m.id === 'explorateur' ? 'assets/badge-star.webp' : 'assets/badge-check.webp');
+const missionOk = (m) => { const [a, b] = m.p(); return a >= b; };
+function checkMissions() {
+  for (const m of MISSIONS) if (!prog.done.includes(m.id) && missionOk(m)) {
+    prog.done.push(m.id); saveProg(); track('mission_reussie', { mission: m.id, total: prog.done.length });
+    later(() => { toast(`Mission accomplie : ${m.nom} !`, 3800, 'badge-star'); amb.chime(true); });
+  }
+}
+
+for (const m of MISSIONS) if (!prog.done.includes(m.id) && missionOk(m)) prog.done.push(m.id);   // déjà acquis avant cette version : sans fanfare
+saveProg();
+
+// le quiz d'une région : trois questions tirées des fiches, débloqué quand toutes ses espèces sont dans le carnet
+function quizRow(id) {
+  const row = el('div', { class: 'quizRow' }), n = ofRegion(id).length, f = has(ofRegion(id).map((s) => s.id)), best = prog.quiz[id];
+  const open = f === n;
+  row.innerHTML = `<button class="btn${open ? ' primary' : ''}"${open ? '' : ' disabled'}>Quiz de la région</button><span>${best === QUIZ[id].length ? '<img src="assets/badge-check.webp" alt=""> Tampon obtenu' : best != null ? `Meilleur score : ${best}/${QUIZ[id].length}` : open ? 'Trois questions sur ce milieu' : `Débloqué à ${n}/${n} espèces (${f}/${n})`}</span>`;
+  row.querySelector('button').onclick = () => openQuiz(id);
+  return row;
+}
+const quizBox = el('div', { id: 'quiz', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'quizTitle' }, '<div class="sheet panel" id="quizSheet"></div>');
+document.body.appendChild(quizBox);
+quizBox.addEventListener('click', (e) => { if (e.target === quizBox) closeQuiz(); });
+const closeQuiz = () => quizBox.classList.remove('open');
+function openQuiz(id) {
+  tourPause(true); closeCarnet();
+  const qs = QUIZ[id], sheet = $('#quizSheet'), order = qs.map((q) => [...q.choix.keys()].sort(() => Math.random() - 0.5));
+  let i = 0, score = 0;
+  track('quiz_demarre', { region: id });
+  const head = () => `<button class="btn close" aria-label="Fermer le quiz"><img src="assets/i-close.webp" alt=""></button><div class="label" style="color:${REGION_COL[id]}">Quiz · ${esc(REG[id].nom)}</div>`;
+  const wire = () => { sheet.querySelector('.close').onclick = closeQuiz; };
+  const ask = () => {
+    const q = qs[i];
+    sheet.innerHTML = `${head()}<h3 id="quizTitle">Question ${i + 1} sur ${qs.length}</h3><p class="q">${esc(q.q)}</p><div class="choix">${order[i].map((k) => `<button class="btn" data-k="${k}">${esc(q.choix[k])}</button>`).join('')}</div><div class="verdict" aria-live="polite"></div>`;
+    wire();
+    for (const b of sheet.querySelectorAll('[data-k]')) b.onclick = () => {
+      const k = +b.dataset.k, good = k === q.ok;
+      if (good) score++;
+      for (const c of sheet.querySelectorAll('[data-k]')) { c.disabled = true; if (+c.dataset.k === q.ok) c.classList.add('ok'); else if (c === b) c.classList.add('ko'); }
+      const v = sheet.querySelector('.verdict');
+      v.innerHTML = `<span>${good ? 'Bonne réponse !' : `Raté : c’était « ${esc(q.choix[q.ok])} ».`}</span><button class="btn primary">${i + 1 < qs.length ? 'Question suivante' : 'Voir le résultat'}</button>`;
+      if (good) amb.chime(false);
+      v.querySelector('button').onclick = () => { i++; if (i < qs.length) ask(); else end(); };
+      v.querySelector('button').focus();
+    };
+    sheet.querySelector('[data-k]').focus();
+  };
+  const end = () => {
+    const perfect = score === qs.length;
+    prog.quiz[id] = Math.max(prog.quiz[id] ?? 0, score); saveProg();
+    track('quiz_termine', { region: id, score });
+    sheet.innerHTML = `${head()}<h3 id="quizTitle">${perfect ? 'Sans faute !' : `${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${qs.length}`}</h3>
+      <div class="stamp${perfect ? ' on' : ''}" style="--c:${REGION_COL[id]}"><img src="assets/${perfect ? 'badge-star' : 'badge-check'}.webp" alt=""><span>${esc(REG[id].nom)}</span></div>
+      <p class="q">${perfect ? 'Le tampon de la région est collé dans votre carnet.' : 'Relisez les fiches de la région, puis retentez votre chance pour obtenir le tampon.'}</p>
+      <div class="choix row"><button class="btn" id="quizAgain">Recommencer</button><button class="btn primary" id="quizDone">Fermer</button></div>`;
+    wire();
+    sheet.querySelector('#quizAgain').onclick = () => openQuiz(id);
+    sheet.querySelector('#quizDone').onclick = closeQuiz;
+    if (perfect) amb.chime(true);
+    renderRegionCard(); checkMissions();
+  };
+  ask();
+  quizBox.classList.add('open');
+}
 
 // ---- le carnet -----------------------------------------------------------------------------------------------------
-function openCarnet() {
-  const s = $('#carnetSheet');
+function openCarnet(page = 'especes') {
+  const s = $('#carnetSheet'), nDone = MISSIONS.filter(missionOk).length;
   s.innerHTML = `<button class="btn" style="float:right" id="carnetClose">Fermer</button>
     <div class="carnet-head"><img class="beach" src="assets/beach.webp" alt=""><div><div class="label">Mon carnet de terrain</div><h2 id="carnetTitle">${found.size} espèce${found.size > 1 ? 's' : ''} découverte${found.size > 1 ? 's' : ''} sur ${SPECIES.length}</h2></div>${found.size === SPECIES.length ? '<img class="star" src="assets/badge-star.webp" alt="Carnet complet">' : ''}</div>
-    <div class="prog"><i style="width:${(found.size / SPECIES.length) * 100}%"></i></div><div class="cols"></div>
-    <div class="carnet-foot"><span style="font-style:italic;font-size:.9rem">${found.size === SPECIES.length ? 'Bravo, le carnet est complet ! Misaotra betsaka !' : 'Les silhouettes grisées restent à découvrir : certaines attendent la nuit, d’autres se cachent dans le décor.'}</span>
+    <div class="prog"><i style="width:${(found.size / SPECIES.length) * 100}%"></i></div>
+    <div class="ctabs" role="tablist"><button class="btn" role="tab" data-p="especes" aria-pressed="${page === 'especes'}">Espèces</button><button class="btn" role="tab" data-p="missions" aria-pressed="${page === 'missions'}">Missions · ${nDone}/${MISSIONS.length}</button></div>
+    <div class="cols"${page === 'especes' ? '' : ' hidden'}></div><div class="missions"${page === 'missions' ? '' : ' hidden'}></div>
+    <div class="carnet-foot"><span style="font-style:italic;font-size:.9rem">${page === 'missions' ? 'Réussissez les missions pour gagner des badges, et les quiz pour obtenir le tampon de chaque région.' : found.size === SPECIES.length ? 'Bravo, le carnet est complet ! Misaotra betsaka !' : 'Les silhouettes grisées restent à découvrir : certaines attendent la nuit, d’autres se cachent dans le décor.'}</span>
     <button class="btn" id="carnetReset">Effacer le carnet</button></div>`;
   const cols = s.querySelector('.cols');
   for (const r of REGIONS) {
-    const col = el('div'); col.appendChild(el('h4', { style: `color:${REGION_COL[r.id]}` }, esc(r.nom)));
-    for (const sp of SPECIES.filter((x) => x.region === r.id)) {
+    const col = el('div'), stamp = prog.quiz[r.id] === QUIZ[r.id].length;
+    col.appendChild(el('h4', { style: `color:${REGION_COL[r.id]}` }, esc(r.nom) + (stamp ? ' <img class="tampon" src="assets/badge-check.webp" alt="Quiz réussi" title="Quiz réussi">' : '')));
+    for (const sp of ofRegion(r.id)) {
       const on = found.has(sp.id), nm = on ? esc(sp.nom) : sp.cache ? 'Espèce cachée' : sp.nuit ? '☾ À voir de nuit' : 'À découvrir…';
       const sub = on ? esc(sp.latin) : sp.cache ? esc(sp.indice) : esc(sp.type);
       const b = el('button', { class: 'entry' + (on ? '' : ' blind') + (!on && sp.cache ? ' secret' : '') }, `<img alt="" src="${picOf(sp)}">${on ? '<img class="ok" src="assets/badge-check.webp" alt="">' : ''}<span class="nm">${nm}<small>${sub}</small></span>`);
@@ -254,13 +357,26 @@ function openCarnet() {
     }
     cols.appendChild(col);
   }
+  const ms = s.querySelector('.missions');
+  for (const m of MISSIONS) {
+    const [a, b] = m.p(), ok = a >= b;
+    ms.appendChild(el('div', { class: 'mission' + (ok ? ' ok' : '') }, `<img src="${badgeSrc(m)}" alt=""><div><b>${esc(m.nom)}</b><small>${esc(m.desc)}</small><span class="mbar"><i style="width:${Math.min(1, a / b) * 100}%"></i></span></div><span class="mn">${Math.min(a, b)}/${b}</span>`));
+  }
+  const stamps = el('div', { class: 'stamps' }, '<span class="label">Tampons des quiz</span>');
+  for (const r of REGIONS) {
+    const sc = prog.quiz[r.id], ok = sc === QUIZ[r.id].length, open = regionDone(r.id);
+    const b = el('button', { class: 'stamp' + (ok ? ' on' : ''), style: `--c:${REGION_COL[r.id]}`, title: open ? 'Faire le quiz' : 'Complétez la région pour débloquer son quiz' }, `<img src="assets/${ok ? 'badge-star' : 'badge-check'}.webp" alt=""><span>${esc(TAB_SHORT[r.id])}</span><small>${ok ? 'Réussi' : sc != null ? `${sc}/${QUIZ[r.id].length}` : open ? 'À faire' : 'Verrouillé'}</small>`);
+    b.disabled = !open; b.onclick = () => openQuiz(r.id);
+    stamps.appendChild(b);
+  }
+  ms.appendChild(stamps);
+  for (const t of s.querySelectorAll('.ctabs [data-p]')) t.onclick = () => { openCarnet(t.dataset.p); s.querySelector(`[data-p="${t.dataset.p}"]`).focus(); };
   s.querySelector('#carnetClose').onclick = closeCarnet;
-  s.querySelector('#carnetReset').onclick = () => { found.clear(); save(); updateCount(); renderRegionCard(); openCarnet(); };
-  $('#carnet').classList.add('open'); s.querySelector('#carnetClose').focus();
-  track('carnet_ouvert', { trouvees: found.size });
+  s.querySelector('#carnetReset').onclick = () => { if (!confirm('Effacer toutes les découvertes, missions et tampons ?')) return; found.clear(); save(); prog.done = []; prog.quiz = {}; prog.tour = false; saveProg(); updateCount(); renderRegionCard(); openCarnet(page); };
+  if (!$('#carnet').classList.contains('open')) { $('#carnet').classList.add('open'); s.querySelector('#carnetClose').focus(); track('carnet_ouvert', { trouvees: found.size }); }
 }
 const closeCarnet = () => $('#carnet').classList.remove('open');
-$('#carnetBtn').onclick = openCarnet;
+$('#carnetBtn').onclick = () => openCarnet();
 $('#carnet').addEventListener('click', (e) => { if (e.target.id === 'carnet') closeCarnet(); });
 
 // ---- l'heure du jour ------------------------------------------------------------------------------------------------
@@ -274,7 +390,7 @@ function setMood(i) {
   moodAnim = requestAnimationFrame(stepMood);
   applyNight(to === 'night');
   track('ambiance', { ambiance: to });
-  if (to === 'night') toast('La nuit tombe : l’aye-aye, le microcèbe et le lépilémur se réveillent. Tendez l’oreille…', 4200);
+  if (to === 'night') toast('La nuit tombe : l’aye-aye, le microcèbe, le lépilémur et le crabe fantôme se réveillent. Tendez l’oreille…', 4200);
 }
 $('#moodBtn').onclick = () => setMood((moodI + 1) % MOODS.length);
 // les nocturnes se lèvent un à un à la tombée de la nuit, et se recouchent au matin
@@ -374,14 +490,14 @@ canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('pointerleave', () => { if (!pointers.size) setHover(null); });
 function zoomBy(k) {
-  const d = clamp(cam.goal.dist * k, 22, 140);
-  setGoal({ dist: d, pitch: 43 + 11 * clamp((d - 22) / 106, 0, 1) });
+  const d = clamp(cam.goal.dist * k, 22, 160);
+  setGoal({ dist: d, pitch: 43 + 11 * clamp((d - 22) / 124, 0, 1) });
 }
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input,textarea')) return;
   if (e.key === 'Escape' && tour) { tourStop(); return; }
-  if (e.key === 'Escape') { if ($('#carnet').classList.contains('open')) closeCarnet(); else closeFiche(true); return; }
+  if (e.key === 'Escape') { if (quizBox.classList.contains('open')) closeQuiz(); else if ($('#carnet').classList.contains('open')) closeCarnet(); else closeFiche(true); return; }
   const step = cam.goal.dist * 0.08;
   const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
   if (moves[e.key] && document.activeElement === document.body) { e.preventDefault(); setGoal({ x: cam.goal.x + moves[e.key][0], z: cam.goal.z + moves[e.key][1] }); }
@@ -443,7 +559,7 @@ function tourStop(done = false) {
   tourBar.hidden = true; document.body.classList.remove('touring'); tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.firstElementChild.src = 'assets/i-play.webp'; tourBtn.lastElementChild.textContent = 'Visite';
   if (isNight) setMood(0);
   track(done ? 'visite_terminee' : 'visite_arretee', { etape });
-  if (done) { goRegion(null); toast(`Fin de la visite : ${found.size} espèces sur ${SPECIES.length} dans votre carnet. Veloma !`, 5000); }
+  if (done) { prog.tour = true; saveProg(); later(checkMissions, 5200); goRegion(null); toast(`Fin de la visite : ${found.size} espèces sur ${SPECIES.length} dans votre carnet. Veloma !`, 5000); }
 }
 function tourSchedule(ms) {
   clearTimeout(tour.timer); tour.dur = tour.dur || ms; tour.end = performance.now() + ms;
@@ -490,4 +606,4 @@ const coverTour = $('#coverTour');
 coverTour.hidden = false;
 coverTour.onclick = () => { openBook(); setTimeout(tourStart, 1800); };
 
-window.__mada = { tourStart, tourStop, tourGo,  H, cam, featured, goRegion, openSpecies, openCarnet, openBook, setMood, amb, found };
+window.__mada = { openQuiz, prog, checkMissions, tourStart, tourStop, tourGo,  H, cam, featured, goRegion, openSpecies, openCarnet, openBook, setMood, amb, found };

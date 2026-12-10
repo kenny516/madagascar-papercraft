@@ -21,6 +21,9 @@ export const REGIONS = [
   { id: 'sud', nom: 'Forêt épineuse du Sud', lieu: 'Berenty, Ifaty', x: 18, z: 30, map: [45.4, -24.3],
     texte: "Le pays le plus sec de l'île : arbres-pieuvres hérissés d'épines, aloès et euphorbes. Plus de 90 % des " +
       "plantes y sont endémiques. Les makis prennent le soleil et la tortue radiée broute entre les buissons." },
+  { id: 'lagon', nom: 'Côte et lagon', lieu: 'Sainte-Marie, Nosy Be', x: 60, z: 14, map: [49.85, -16.9],
+    texte: "Plus de 5 000 km de côtes : mangroves, plages de sable blanc et récifs coralliens. De juillet à septembre, " +
+      "les baleines à bosse viennent mettre bas dans le canal de Sainte-Marie, et les pirogues à balancier glissent sur le lagon." },
 ];
 
 // statut : code UICN (LC, NT, VU, EN, CR) ou autre mention (CITES, UNESCO, DOM)
@@ -33,6 +36,7 @@ export const STATUTS = {
   CITES: { code: 'II', label: 'Protégée (CITES annexe II)', color: '#5e8a86' },
   UNESCO: { code: '★', label: 'Patrimoine mondial UNESCO (1990)', color: '#5e8a86' },
   DOM: { code: '—', label: 'Animal domestique', color: '#8a7a62' },
+  NE: { code: 'NE', label: 'Non évalué par l’UICN', color: '#8a8a7a' },
 };
 
 export const SPECIES = [
@@ -173,4 +177,80 @@ export const SPECIES = [
       "bondit de tronc en tronc et broute les feuilles des didiereas, pourtant protégées par de longues épines.",
     fait: "Les feuilles sont pauvres en énergie : pour en vivre, il bouge le moins possible et passe une grande " +
       "partie de la nuit immobile, à surveiller son petit territoire." },
+  // ---- Côte et lagon -------------------------------------------------------------------------------------------------
+  { id: 'baleine', region: 'lagon', type: 'faune', piece: 'humpback', at: [1, -4.5], nom: 'Baleine à bosse', malgache: 'Trozona',
+    latin: 'Megaptera novaeangliae', statut: 'LC', taille: 'Jusqu’à 16 m, 30 à 40 t', regime: 'Krill, petits poissons',
+    texte: "Chaque hiver austral, les baleines à bosse quittent les eaux froides de l'Antarctique et remontent jusqu'au " +
+      "canal de Sainte-Marie pour mettre bas et s'accoupler dans une eau chaude et calme. Elles sautent hors de l'eau, " +
+      "frappent la surface de leur queue et de leurs nageoires.",
+    fait: "Ses nageoires pectorales mesurent jusqu'à 5 m, près d'un tiers de son corps. Les mâles chantent des chants " +
+      "complexes, qui peuvent durer plus de 20 minutes et changent d'une saison à l'autre." },
+  { id: 'requin', region: 'lagon', type: 'faune', piece: 'whaleShark', at: [-7, 3], nom: 'Requin-baleine', malgache: 'Marokintana',
+    latin: 'Rhincodon typus', statut: 'EN', taille: 'Jusqu’à 12 m et plus', regime: 'Plancton, petits poissons',
+    texte: "Le plus grand poisson du monde est pourtant inoffensif : il nage la gueule grande ouverte pour filtrer le " +
+      "plancton. D'octobre à décembre, on le croise souvent dans les eaux de Nosy Be.",
+    fait: "Les taches blanches de son dos forment un motif unique, comme une empreinte digitale : les chercheurs les " +
+      "photographient pour reconnaître chaque individu d'une année à l'autre." },
+  { id: 'fano', region: 'lagon', type: 'faune', piece: 'seaTurtle', at: [7, 6.5], nom: 'Tortue verte', malgache: 'Fano',
+    latin: 'Chelonia mydas', statut: 'EN', taille: 'Carapace jusqu’à 1,2 m, jusqu’à 200 kg', regime: 'Herbiers marins, algues',
+    texte: "Elle broute les herbiers du lagon comme une vache marine. Adulte, c'est l'une des rares tortues marines à " +
+      "être végétarienne ; sa graisse verdâtre, colorée par les algues, lui a donné son nom.",
+    fait: "Les femelles reviennent pondre sur la plage où elles sont nées, parfois après plus de 25 ans. La température " +
+      "du sable décide du sexe des bébés : plus il fait chaud, plus il naît de femelles." },
+  { id: 'honko', region: 'lagon', type: 'flore', piece: 'mangrove', at: [-11, -3.5], nom: 'Palétuvier rouge', malgache: 'Honko',
+    latin: 'Rhizophora mucronata', statut: 'LC', taille: '5 à 20 m', regime: '—',
+    texte: "Les palétuviers forment la mangrove, une forêt les pieds dans l'eau salée, surtout le long de la côte ouest. " +
+      "Leurs racines-échasses arquées les ancrent dans la vase et abritent crabes, huîtres et jeunes poissons.",
+    fait: "Ses graines germent sur l'arbre : de longues pousses en forme de crayon tombent et se plantent dans la vase, " +
+      "ou flottent jusqu'à une autre rive. La mangrove protège aussi la côte des vagues des cyclones." },
+  { id: 'recif', region: 'lagon', type: 'faune', piece: 'coral', at: [3, 2.5], nom: 'Récif corallien', malgache: null,
+    latin: 'Scleractinia', statut: 'CITES', taille: 'Polypes de quelques millimètres', regime: 'Plancton, sucres des algues',
+    texte: "Un récif est bâti par des milliers de minuscules animaux, les polypes, qui fabriquent un squelette de calcaire. " +
+      "Leurs couleurs viennent de micro-algues qui vivent dans leurs tissus et les nourrissent grâce au soleil.",
+    fait: "Quand la mer devient trop chaude, les coraux expulsent leurs algues et blanchissent : c'est le blanchissement. " +
+      "Le Grand Récif de Toliara, au sud-ouest, est l'un des plus vastes récifs de l'océan Indien." },
+  { id: 'clown', region: 'lagon', type: 'faune', piece: 'clownfish', at: [6.5, 1.2], cache: true,
+    indice: "Un éclat orange se cache entre les tentacules d’une anémone, près du récif.",
+    nom: 'Poisson-clown', malgache: null,
+    latin: 'Amphiprion akallopisos', statut: 'LC', taille: 'Environ 11 cm', regime: 'Plancton, algues',
+    texte: "Il ne s'éloigne jamais de son anémone : les tentacules piquants le protègent des prédateurs, et lui la " +
+      "nettoie et la défend. Une fine couche de mucus l'empêche d'être piqué.",
+    fait: "Tous les poissons-clowns naissent mâles. Dans chaque anémone, le plus grand devient une femelle ; si elle " +
+      "disparaît, le plus gros des mâles change de sexe pour la remplacer." },
+  { id: 'crabe', region: 'lagon', type: 'faune', piece: 'ghostCrab', at: [-4.5, 9], nuit: true,
+    nom: 'Crabe fantôme', malgache: null,
+    latin: 'Ocypode ceratophthalmus', statut: 'NE', taille: 'Carapace de 4 à 5 cm', regime: 'Petits animaux, débris de l’estran',
+    texte: "Couleur de sable, il passe la journée au fond d'un terrier. La nuit, il sort par dizaines sur la plage et " +
+      "court entre les vagues à la recherche de nourriture.",
+    fait: "Ses yeux sont prolongés de petites cornes. C'est l'un des crabes les plus rapides : il peut sprinter à plus " +
+      "de 1,5 m par seconde, et grogne en frottant ses pinces pour défendre son terrier." },
 ];
+
+// les quiz de fin de région : trois questions tirées des fiches (ok = index de la bonne réponse)
+export const QUIZ = {
+  est: [
+    { q: 'Comment les familles d’indris marquent-elles leur territoire chaque matin ?', choix: ['En chantant en chœur', 'En frappant les troncs', 'En laissant des odeurs'], ok: 0 },
+    { q: 'L’arbre du voyageur est un proche parent…', choix: ['du palmier', 'du bananier', 'du baobab'], ok: 1 },
+    { q: 'Avec quoi l’aye-aye cherche-t-il les larves sous l’écorce ?', choix: ['Sa longue langue', 'Un doigt très long et fin', 'Ses dents seules'], ok: 1 },
+  ],
+  tsingy: [
+    { q: 'Que veut dire « tsingy » ?', choix: ['Là où l’on ne peut pas marcher pieds nus', 'La pierre qui chante', 'La forêt grise'], ok: 0 },
+    { q: 'Comment le propithèque se déplace-t-il au sol ?', choix: ['À quatre pattes', 'Par petits bonds de côté, debout', 'Il ne descend jamais'], ok: 1 },
+    { q: 'Que fait le caméléon nain armé en cas de danger ?', choix: ['Il change de couleur', 'Il fait le mort', 'Il siffle'], ok: 1 },
+  ],
+  baobabs: [
+    { q: 'Combien d’espèces de baobabs vivent à Madagascar (sur 8 dans le monde) ?', choix: ['2', '6', '8'], ok: 1 },
+    { q: 'Que signifie « Renala », le nom malgache du baobab ?', choix: ['Mère de la forêt', 'Arbre à l’envers', 'Grand-père'], ok: 0 },
+    { q: 'Pourquoi la fosa peut-elle descendre d’un tronc la tête la première ?', choix: ['Ses griffes sont collantes', 'Ses chevilles pivotent', 'Elle se laisse glisser'], ok: 1 },
+  ],
+  sud: [
+    { q: 'Jusqu’à quel âge la tortue radiée peut-elle vivre ?', choix: ['Environ 30 ans', 'Plus de 100 ans', 'Environ 10 ans'], ok: 1 },
+    { q: 'L’arbre-pieuvre appartient à une famille de plantes…', choix: ['qui n’existe qu’à Madagascar', 'venue d’Amérique', 'des cactus'], ok: 0 },
+    { q: 'Comment les mâles makis cattas s’affrontent-ils ?', choix: ['En « combats d’odeurs » avec leur queue', 'En chantant', 'En se poursuivant dans l’eau'], ok: 0 },
+  ],
+  lagon: [
+    { q: 'Pourquoi les baleines à bosse viennent-elles à Sainte-Marie ?', choix: ['Pour mettre bas et s’accoupler', 'Pour chasser le krill', 'Pour fuir les orques'], ok: 0 },
+    { q: 'Qu’est-ce qui décide du sexe des bébés tortues vertes ?', choix: ['La lune', 'La température du sable', 'La taille de l’œuf'], ok: 1 },
+    { q: 'Que se passe-t-il quand la mer devient trop chaude pour les coraux ?', choix: ['Ils grandissent plus vite', 'Ils blanchissent', 'Ils changent de place'], ok: 1 },
+  ],
+};

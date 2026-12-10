@@ -7,7 +7,7 @@ const R = Math.random;
 const pick = (a) => a[Math.floor(R() * a.length)];
 
 export class Ambience {
-  constructor() { this.ctx = null; this.muted = false; this.mix = { region: null, night: false, overview: true }; this.timer = 0; this.nextIndri = 0; }
+  constructor() { this.ctx = null; this.muted = false; this.mix = { region: null, night: false, overview: true }; this.timer = 0; this.nextIndri = 0; this.nextWhale = 0; }
 
   /** À appeler dans un geste (clic, touche) : les navigateurs ne jouent du son qu'après une action. */
   start() {
@@ -37,14 +37,15 @@ export class Ambience {
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.2);
   }
 
-  /** region : 'est' | 'tsingy' | 'baobabs' | 'sud' | null (vue d'ensemble) ; night : booléen. */
+  /** region : 'est' | 'tsingy' | 'baobabs' | 'sud' | 'lagon' | null (vue d'ensemble) ; night : booléen. */
   set(mix) {
     Object.assign(this.mix, mix);
     if (!this.ctx) return;
     const { region, night } = this.mix, far = !region, t = this.ctx.currentTime, k = far ? 0.45 : 1;
     const to = (g, v) => g.gain.setTargetAtTime(v * k, t, 1.2);
     to(this.rain, region === 'est' ? (night ? 0.09 : 0.12) : far ? 0.03 : 0);
-    to(this.wind, region === 'est' ? 0.02 : region ? 0.11 : 0.07);
+    to(this.wind, region === 'est' ? 0.02 : region === 'lagon' ? 0.05 : region ? 0.11 : 0.07);
+    to(this.surf, region === 'lagon' ? 0.16 : far ? 0.02 : 0);
     to(this.cicada, !night && (region === 'baobabs' || region === 'sud') ? 0.012 : !night && far ? 0.004 : 0);
     to(this.cricket, night ? 0.01 : 0);
   }
@@ -81,6 +82,13 @@ export class Ambience {
     const ko = c.createOscillator(); ko.frequency.value = 4300; const kam = c.createGain(); kam.gain.value = 0;
     const kp = c.createOscillator(); kp.type = 'square'; kp.frequency.value = 3.2; const kpG = c.createGain(); kpG.gain.value = 0.5; kp.connect(kpG); kpG.connect(kam.gain);
     ko.connect(kam); kam.connect(this.cricket); this.cricket.connect(this.master); ko.start(); kp.start();
+    // ressac : bruit grave qui enfle et se retire au rythme lent des vagues
+    this.surf = c.createGain(); this.surf.gain.value = 0;
+    const sl = c.createBiquadFilter(); sl.type = 'lowpass'; sl.frequency.value = 900; sl.Q.value = 0.4;
+    const swellG = c.createGain(); swellG.gain.value = 0.55;
+    const sw = c.createOscillator(); sw.frequency.value = 0.11; const swA = c.createGain(); swA.gain.value = 0.45; sw.connect(swA); swA.connect(swellG.gain); sw.start();
+    const swf = c.createGain(); swf.gain.value = 500; sw.connect(swf); swf.connect(sl.frequency);
+    this._noise(7).connect(sl); sl.connect(swellG); swellG.connect(this.surf); this.surf.connect(this.master);
   }
 
   // ---- les événements ponctuels ------------------------------------------------------------------------------------
@@ -96,7 +104,9 @@ export class Ambience {
       else if ((region === 'baobabs' || region === 'sud' || region === 'tsingy') && R() < 0.035) this._bird(t + R() * 0.2, 0.4, true);
       else if (far && R() < 0.025) this._bird(t, 0.25);
       if (region === 'est' && t > this.nextIndri) { this.indri(0.45); this.nextIndri = t + 45 + R() * 40; }
+      if (region === 'lagon' && R() < 0.02) this._gull(t + R() * 0.2);
     }
+    if (region === 'lagon' && t > this.nextWhale) { if (this.nextWhale) this.whale(0.6); this.nextWhale = t + 25 + R() * 30; }
   }
   _env(g, t, a, peak, d) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
   _voice(t, { f0, f1, dur, type = 'sine', vol = 0.05, pan = (R() - 0.5) * 1.2, echo = 0.4, attack = 0.01 }) {
@@ -119,6 +129,24 @@ export class Ambience {
   _frog(t, k) {   // petit « plic » de rainette
     const f = 700 + R() * 500, pan = (R() - 0.5) * 1.6, n = 1 + Math.floor(R() * 3);
     for (let i = 0; i < n; i++) this._voice(t + i * 0.16, { f0: f * 1.25, f1: f, dur: 0.06, vol: 0.05 * k, pan, type: 'triangle', echo: 0.2 });
+  }
+  _gull(t) {      // mouette au loin : deux cris rauques qui retombent
+    const pan = (R() - 0.5) * 1.6;
+    for (let i = 0; i < 2; i++) this._voice(t + i * 0.32, { f0: 1500, f1: 900, dur: 0.22, vol: 0.018, pan, type: 'sawtooth', echo: 0.2, attack: 0.03 });
+  }
+  /** Le chant de la baleine à bosse : longues plaintes graves qui glissent, sous l'eau (très filtrées). */
+  whale(level = 1) {
+    const c = this.ctx; if (!c || this.muted) return;
+    let t = c.currentTime + 0.2;
+    for (let i = 0; i < 3; i++) {
+      const f0 = 180 + R() * 220, f1 = f0 * (R() < 0.5 ? 1.8 : 0.5), dur = 1.4 + R() * 1.2;
+      const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), p = c.createStereoPanner();
+      lp.type = 'lowpass'; lp.frequency.value = 700; o.type = 'sine'; p.pan.value = (R() - 0.5) * 0.8;
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.7); o.frequency.exponentialRampToValueAtTime(f0 * 0.9, t + dur);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06 * level, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(lp); lp.connect(p); p.connect(this.fx); o.start(t); o.stop(t + dur + 0.05);
+      t += dur + 0.3 + R() * 0.6;
+    }
   }
   _owl(t) {
     for (let i = 0; i < 2; i++) this._voice(t + i * 0.55, { f0: 420, f1: 360, dur: 0.38, vol: 0.035, pan: -0.4, type: 'sine', attack: 0.06, echo: 0.5 });

@@ -25,7 +25,7 @@ import { C } from './pieces.js';
 await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 40)));
 
 const BOUNDS = { x0: -82, x1: 82, z0: -70, z1: 66 };
-const OVERVIEW = { x: 0, z: 2, y: 1.5, dist: 128, pitch: 54, azim: 0 };
+const OVERVIEW = { x: 13, z: 2, y: 1.5, dist: 146, pitch: 54, azim: 0 };
 const H = createHarness({
   ground: C.ground, bounds: BOUNDS, autoOpen: false, roam: true, crossTurn: 30,
   view: { pitch: OVERVIEW.pitch, dist: OVERVIEW.dist, target: [OVERVIEW.x, OVERVIEW.y, OVERVIEW.z] },
@@ -52,11 +52,19 @@ const roadDist = (x, z) => Math.min(...ROADS.map((r) => r.dist(x, z)));
 
 // ---- 1. le sol imprimé --------------------------------------------------------------------------------------------
 const blob = (cx, cz, rx, rz, seed) => { const r = P2.rng(seed), p1 = r() * 6, p2 = r() * 6; return Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * Math.PI * 2, k = 1 + 0.1 * Math.sin(3 * a + p1) + 0.07 * Math.sin(5 * a + p2); return [cx + Math.cos(a) * rx * k, cz + Math.sin(a) * rz * k]; }); };
-const PATCH = { est: [C.estGround, 21, 19], tsingy: [C.tsGround, 19, 16], baobabs: [C.baGround, 17, 19], sud: [C.suGround, 22, 17] };
+const PATCH = { est: [C.estGround, 21, 19], tsingy: [C.tsGround, 19, 16], baobabs: [C.baGround, 17, 19], sud: [C.suGround, 22, 17], lagon: [C.sea, 17, 15] };
 H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, bandOf, drifts }) => {
   washes([C.ground, '#d2b48f', '#e2d2b2', '#cfae86']);
   for (const reg of REGIONS) {                                                // les milieux : papier déchiré, un ton par région
     const [col, rx, rz] = PATCH[reg.id];
+    if (reg.id === 'lagon') {                                                 // une plage de sable autour du lagon, puis l'eau
+      torn(blob(reg.x, reg.z, rx * 1.3, rz * 1.28, 77), P2.rgba(P2.shade(C.sand, -0.1), 0.8));
+      torn(blob(reg.x, reg.z, rx * 1.22, rz * 1.2, 78), C.sand, 'rgba(255,250,236,0.5)');
+      torn(blob(reg.x, reg.z, rx * 1.02, rz * 1.02, 79), C.seaL);
+      torn(blob(reg.x, reg.z, rx, rz, 80), col, 'rgba(240,250,246,0.55)');
+      torn(blob(reg.x + 3, reg.z - 2, rx * 0.55, rz * 0.5, 81), P2.rgba(C.seaD, 0.6));
+      continue;
+    }
     torn(blob(reg.x, reg.z, rx * 1.08, rz * 1.08, reg.x * 7 + 1), P2.rgba(P2.shade(col, 0.12), 0.75));
     torn(blob(reg.x, reg.z, rx, rz, reg.x * 3 + 5), col);
     torn(blob(reg.x + 2, reg.z - 1, rx * 0.55, rz * 0.5, reg.z * 5 + 9), P2.rgba(P2.shade(col, -0.08), 0.6), 'rgba(255,248,230,0.4)');
@@ -72,6 +80,10 @@ H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, bandOf, drifts }) => {
     } else if (inR('tsingy', x, z)) {                                         // fissures du calcaire
       if (r() < 0.35) { g.strokeStyle = P2.rgba(C.limeD, 0.45); g.lineWidth = 0.07 * ppu; g.beginPath(); g.moveTo(px, pz); g.lineTo(px + (r() - 0.5) * ppu * 1.6, pz + (r() - 0.5) * ppu * 0.8); g.lineTo(px + (r() - 0.5) * ppu * 2.4, pz + (r() - 0.5) * ppu * 1.2); g.stroke(); }
       else { g.fillStyle = P2.rgba(r() < 0.5 ? '#e2ddd0' : '#8f8a80', 0.5); g.beginPath(); g.arc(px, pz, (0.06 + r() * 0.08) * ppu, 0, 7); g.fill(); }
+    } else if (inR('lagon', x, z)) {                                          // rides et reflets de l'eau
+      g.strokeStyle = P2.rgba(r() < 0.6 ? C.foam : C.seaD, 0.4); g.lineWidth = 0.06 * ppu; g.beginPath(); g.moveTo(px, pz); g.quadraticCurveTo(px + 0.4 * ppu, pz - 0.15 * ppu, px + 0.8 * ppu, pz); g.stroke();
+    } else if (inR('lagon', x, z, 1.25)) {                                    // la plage : grains et coquillages
+      g.fillStyle = P2.rgba(r() < 0.7 ? '#cdb586' : '#f6ecd6', 0.55); g.beginPath(); g.arc(px, pz, (0.04 + r() * 0.07) * ppu, 0, 7); g.fill();
     } else if (inR('baobabs', x, z) || inR('sud', x, z)) {                    // sable, gravillons rouges, brins secs
       if (r() < 0.5) { g.fillStyle = P2.rgba(r() < 0.5 ? C.laterite : '#f3e6c8', 0.45); g.beginPath(); g.arc(px, pz, (0.05 + r() * 0.08) * ppu, 0, 7); g.fill(); }
       else { g.strokeStyle = P2.rgba('#b38a45', 0.5); g.lineWidth = 0.06 * ppu; g.beginPath(); g.moveTo(px, pz); g.lineTo(px + (r() - 0.5) * 6, pz - 5 - r() * 6); g.stroke(); }
@@ -125,8 +137,14 @@ const FILL = {
   didierea: { make: (s) => K.didierea(s), cross: true, r: 2.4, sway: 0.2, tall: true },
   aloe: { make: (s) => K.aloe(s), r: 1.6, sway: 0.2 },
   aloeTall: { make: (s) => K.aloe(s, { h: 3.6, tall: true }), r: 1.5, sway: 0.2 },
+  coconut: { make: (s) => K.coconut(s, { h: 8 + (s % 3) }), cross: true, r: 2.4, sway: 0.4, tall: true },
+  mangroveS: { make: (s) => K.mangrove(s, { h: 4.5 }), cross: true, r: 2.2, sway: 0.2, tall: true },
+  pirogue: { make: () => K.pirogue(), r: 2.6, sway: 0.25, n: 1 },
+  wave: { make: (s) => K.waveCrest(s), r: 1.6, sway: 0.5 },
+  coralS: { make: (s) => K.coral(s, { w: 3 }), r: 1.7 },
+  seaRock: { make: (s) => K.rock(s, { col: '#7d8a86', w: 2.6 }), r: 1.3 },
 };
-const fill = (kind, x, z, scale = 1) => { const f = FILL[kind]; return put(kind, x, z, { cross: !!f.cross, scale, sway: f.sway || 0, make: f.make, r: f.r }); };
+const fill = (kind, x, z, scale = 1) => { const f = FILL[kind]; return put(kind, x, z, { cross: !!f.cross, scale, sway: f.sway || 0, make: f.make, r: f.r, n: f.n || 4 }); };
 
 // ---- 3. les pièces vedettes (cliquables) -------------------------------------------------------------------------
 export const featured = {};          // id -> { handles: [...], x, z, height, sp }
@@ -162,6 +180,14 @@ const BUILD = {
   // nocturnes : ils restent pliés à plat tant qu'il fait jour (app.js les lève à la nuit)
   microcebe: (x, z) => [H.popup(...K.microcebe(), { x, z, yaw: 0.05, scale: 1.5 })],
   lepilemur: (x, z) => [H.popup(...K.lepilemur(), { x, z, yaw: -0.05, scale: 1.3 })],
+  // côte et lagon
+  humpback: (x, z) => [H.popup(...K.humpback(), { x, z, yaw: 0.06, scale: 1.25, sway: 0.1 })],
+  whaleShark: (x, z) => [H.popup(...K.whaleShark(), { x, z, yaw: -0.08, scale: 1.15, sway: 0.15 })],
+  seaTurtle: (x, z) => [H.popup(...K.seaTurtle(), { x, z, yaw: 0.1, scale: 1.2, sway: 0.2 })],
+  mangrove: (x, z) => [H.popup(...K.mangrove(63, { h: 7 }), { x, z, cross: true, yaw: 0.45, sway: 0.15 })],
+  coral: (x, z) => [H.popup(...K.coral(65), { x, z, yaw: -0.05, scale: 1.15 })],
+  clownfish: (x, z) => (H.popup(...K.coral(66, { w: 2.6 }), { x: x + 1.4, z: z - 0.7, yaw: 0.08, scale: 0.75 }), [H.popup(...K.clownfish(), { x, z, yaw: -0.06, scale: 0.85, sway: 0.4 })]),
+  ghostCrab: (x, z) => [H.popup(...K.ghostCrab(), { x, z, yaw: 0.05, scale: 1.5 })],
 };
 function pp([pts, paint]) { return { pts, paint }; }
 for (const sp of SPECIES) {
@@ -169,7 +195,7 @@ for (const sp of SPECIES) {
   const handles = BUILD[sp.piece](x, z);
   let height = 0; for (const h of handles) height = Math.max(height, h.size * 12);
   featured[sp.id] = { handles, x, z, height: Math.max(2.5, Math.min(height, 12)), sp };
-  take(x, z, sp.piece === 'tsingyLandmark' ? 7 : sp.piece === 'zebu' ? 4.2 : sp.piece === 'catta' ? 3.4 : sp.cache ? 2.2 : 2.6);
+  take(x, z, sp.piece === 'tsingyLandmark' ? 7 : sp.piece === 'humpback' ? 4.2 : sp.piece === 'zebu' ? 4.2 : sp.piece === 'catta' ? 3.4 : sp.cache ? 2.2 : 2.6);
   if (sp.region === 'est') LIFE.est.push([x, z]);
 }
 
@@ -179,6 +205,7 @@ const MENU = {
   tsingy: { back: ['tsingy', 'tsingy', 'tsingy', 'kily'], mid: ['tsingy', 'euphorbia', 'pachy', 'limeRock'], low: ['limeRock', 'grassPale', 'euphorbia', 'grass'], n: [14, 12, 20] },
   baobabs: { back: ['baobab', 'baobab', 'kily', 'bottle'], mid: ['bottle', 'termite', 'grass', 'kily'], low: ['grass', 'grass', 'redRock', 'termite', 'grassPale'], n: [10, 10, 24] },
   sud: { back: ['didierea', 'didierea', 'kily', 'bottle', 'aloeTall'], mid: ['didierea', 'aloe', 'euphorbia', 'aloeTall'], low: ['aloe', 'euphorbia', 'grassPale', 'redRock'], n: [12, 14, 24] },
+  lagon: { back: ['coconut', 'coconut', 'mangroveS', 'coconut'], mid: ['wave', 'pirogue', 'coralS', 'wave'], low: ['wave', 'wave', 'seaRock', 'coralS'], n: [10, 9, 16] },
 };
 for (const reg of REGIONS) {
   rnd = P2.rng(reg.x * 31 + reg.z * 17 + 400);
@@ -191,6 +218,10 @@ for (const reg of REGIONS) {
       if (zone === 'back' && dz > -2 && Math.abs(x - reg.x) < rx * 0.62) continue;          // grands sujets derrière / sur les côtés
       if (zone === 'mid' && dz > 6 && Math.abs(x - reg.x) < rx * 0.4) continue;
       const kind = list[Math.floor(rnd() * list.length)], f = FILL[kind];
+      if (reg.id === 'lagon' && f.tall) {                                                     // les arbres sur la plage, jamais chez les voisins
+        const k = 1.05 + rnd() * 0.12; x = reg.x + Math.cos(a) * rx * k; z = reg.z + Math.sin(a) * rz * k;
+        if (REGIONS.some((o) => { if (o.id === 'lagon') return false; const [, ox, oz] = PATCH[o.id]; return ((x - o.x) / (ox * 1.25)) ** 2 + ((z - o.z) / (oz * 1.25)) ** 2 < 1; })) continue;
+      }
       if (roadDist(x, z) < 2.2 + (f.tall ? 1.2 : 0) || !roomAt(x, z, f.r)) continue;
       if (f.tall && dz > 4 && Math.abs(x - reg.x) < rx * 0.75) continue;                      // jamais de grand sujet devant la scène
       fill(kind, x, z); i++;
@@ -208,7 +239,7 @@ for (const z of [-9, -3, 3.5, 9, 36, 43, 50]) {                                 
 }
 // entre les régions : savane clairsemée (herbes, rochers, termitières, kily)
 rnd = P2.rng(5150);
-const inPatch = (x, z) => REGIONS.some((reg) => { const [, rx, rz] = PATCH[reg.id]; return ((x - reg.x) / (rx * 1.05)) ** 2 + ((z - reg.z) / (rz * 1.05)) ** 2 < 1; });
+const inPatch = (x, z) => REGIONS.some((reg) => { const [, rx, rz] = PATCH[reg.id], k = reg.id === 'lagon' ? 1.32 : 1.05; return ((x - reg.x) / (rx * k)) ** 2 + ((z - reg.z) / (rz * k)) ** 2 < 1; });
 for (let gz = BOUNDS.z0 + 4; gz < BOUNDS.z1 - 2; gz += 5.2) for (let gx = BOUNDS.x0 + 4; gx < BOUNDS.x1 - 4; gx += 5.2) {
   const x = gx + (rnd() - 0.5) * 4, z = gz + (rnd() - 0.5) * 4, n = 0.5 + 0.3 * Math.sin(x * 0.11 + 1) * Math.sin(z * 0.13 + 2) + 0.2 * Math.sin(x * 0.05 - z * 0.07);
   if (inPatch(x, z) || n < 0.42 || roadDist(x, z) < 2.6) continue;

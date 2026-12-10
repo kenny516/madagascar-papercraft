@@ -24,6 +24,8 @@ export const C = {
   baGround: '#dcc08e', baobab: '#b98c6c', baobabD: '#93694f', olive: '#7d8a46', grass: '#c9a253',
   // sud
   suGround: '#e2cfa5', spiny: '#7f9a5a', spinyL: '#a3b06a', aloe: '#7a9a7c', coral: '#e07a3a', ochre: '#d9a441',
+  // côte et lagon
+  sea: '#6fa8a6', seaD: '#3f7d86', seaL: '#a9d1c6', foam: '#f4f0e2', sand: '#ead7ab', mangrove: '#3d6b4a', reef: '#e08a6a',
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -506,4 +508,151 @@ export function lepilemur() {
     g.fillStyle = ink('#f2c24a', 'print'); D.ell(g, -0.04, 2.68, 0.09, 0.09); D.ell(g, 0.16, 2.68, 0.09, 0.09);
     g.fillStyle = ink('#2b2622', 'print'); D.ell(g, -0.04, 2.68, 0.045, 0.05); D.ell(g, 0.16, 2.68, 0.045, 0.05); D.ell(g, 0.06, 2.5, 0.04, 0.03);
   }, { w: 1.8, h: 3.7, name: 'lepilemur', base: '#5a6a40' });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// CÔTE ET LAGON
+// ---------------------------------------------------------------------------------------------------------------
+// une bande de vagues au pied d'une pièce marine : écume crème sur deux tons de bleu
+function waves(g, ink, w, h = 0.5) {
+  g.fillStyle = ink(C.seaD); D.rect(g, -w / 2, 0, w, h * 0.7, h * 0.3);
+  g.fillStyle = ink(C.sea); for (let x = -w / 2 + 0.3; x < w / 2; x += 0.7) D.ell(g, x, h * 0.62, 0.42, h * 0.32);
+  g.fillStyle = ink(C.foam, 'print'); for (let x = -w / 2 + 0.3; x < w / 2; x += 0.7) D.ell(g, x + 0.12, h * 0.86, 0.22, 0.06);
+}
+
+/** Baleine à bosse en plein saut : dos ardoise, ventre plissé blanc, immenses nageoires pectorales, gerbe d'écume. */
+export function humpback() {
+  return piece((g, ink) => {
+    const P = [-0.6, 0.6, -0.2, 3.6, 1.2, 5.8];                                                            // l'arc du corps
+    g.fillStyle = ink('#3b4a56'); limb(g, ...P, 1.9, 0.9, 18);
+    g.fillStyle = ink('#eae6da'); limb(g, -0.2, 0.6, 0.35, 3.4, 1.55, 5.5, 0.9, 0.45, 18);                  // ventre clair
+    g.fillStyle = ink('#9aa6ac', 'print');                                                                    // sillons ventraux
+    for (let k = 0; k < 5; k++) { const o = -0.05 + k * 0.12; limb(g, 0.15 + o, 1.2, 0.55 + o, 3.3, 1.45 + o * 0.6, 5.1, 0.04, 0.03, 10); }
+    g.fillStyle = ink('#eae6da'); leaf(g, 0.55, 3.6, 3.1, -0.15, 0.18);                                     // nageoire pectorale
+    g.fillStyle = ink('#3b4a56', 'print'); for (let k = 1; k < 6; k++) D.ell(g, 0.55 + Math.cos(-0.15) * k * 0.5, 3.6 + Math.sin(-0.15) * k * 0.5 + 0.12, 0.06, 0.05);
+    g.fillStyle = ink('#2d3a44', 'print'); for (const [x, y] of [[0.9, 5.6], [0.6, 5.35], [1.05, 5.2], [0.4, 5.0]]) D.ell(g, x, y, 0.09, 0.08);   // tubercules
+    g.fillStyle = ink('#22262b', 'print'); D.ell(g, 1.25, 4.6, 0.07, 0.06);
+    g.fillStyle = ink(C.seaL); for (const [x, y, r] of [[-1.6, 0.7, 0.7], [1.2, 0.8, 0.8], [-0.4, 1.2, 0.6], [2.1, 0.5, 0.5]]) D.ell(g, x, y, r, r * 0.9);   // gerbe
+    g.fillStyle = ink(C.foam, 'print'); for (const [x, y] of [[-1.4, 1.2], [1.4, 1.35], [-2.2, 0.6], [2.4, 0.9], [0.2, 1.6]]) D.ell(g, x, y, 0.18, 0.16);
+    waves(g, ink, 6.2, 0.8);
+  }, { w: 6.6, h: 6.4, name: 'baleine a bosse', base: '#2d3a44' });
+}
+
+/** Requin-baleine : le plus grand poisson du monde, dos bleu nuit constellé de points blancs, gueule large et plate. */
+export function whaleShark() {
+  return piece((g, ink) => {
+    g.fillStyle = ink('#34516a'); D.poly(g, [[2.6, 1.0], [3.3, 2.2], [3.1, 1.05], [3.35, 0.2], [2.6, 0.9]]);   // nageoire caudale
+    g.fillStyle = ink('#34516a'); D.poly(g, [[0.1, 1.5], [0.6, 2.35], [1.0, 1.45]]);                           // dorsale
+    g.fillStyle = ink('#3e5f7a'); D.poly(g, Array.from({ length: 30 }, (_, i) => { const a = (i / 29) * 2 * PI; return [Math.cos(a) * 1.9 + 0.7 - (Math.cos(a) > 0 ? 0 : 0.2), 1.0 + Math.sin(a) * (Math.cos(a) > 0 ? 0.45 : 0.6) * (1 - Math.max(0, Math.cos(a)) * 0.5)]; }));
+    g.fillStyle = ink('#c9d6d6'); D.ell(g, -0.2, 0.78, 1.3, 0.22);                                             // ventre pâle
+    g.fillStyle = ink('#34516a'); leaf(g, -0.3, 0.75, 1.0, -2.3, 0.32);                                        // pectorale
+    g.fillStyle = ink('#eef2ea', 'print'); for (let i = 0; i < 26; i++) { const x = -1.0 + (i % 9) * 0.38, y = 1.05 + Math.floor(i / 9) * 0.2 + (i % 2) * 0.06; if (x < 2.4) D.ell(g, x, y, 0.05, 0.05); }
+    g.fillStyle = ink('#d9e3e0', 'print'); for (const x of [-0.4, -0.2, 0.0]) D.rect(g, x, 0.85, 0.03, 0.45);  // fentes branchiales
+    g.fillStyle = ink('#1f2c36', 'print'); D.rect(g, -1.4, 0.82, 0.5, 0.06, 0.03); D.ell(g, -1.05, 1.12, 0.05, 0.05);   // gueule et œil
+    waves(g, ink, 5.2, 0.55);
+  }, { w: 5.4, h: 2.7, name: 'requin-baleine', base: '#2a3e50' });
+}
+
+/** Tortue verte qui nage : carapace olive aux écailles marbrées, nageoires en aile, tête tachetée. */
+export function seaTurtle() {
+  return piece((g, ink) => {
+    g.fillStyle = ink('#6f7a4a'); leaf(g, -0.2, 0.95, 1.3, 2.6, 0.32); leaf(g, 0.55, 0.85, 0.7, -0.5, 0.36);   // nageoires
+    g.fillStyle = ink('#5c4a32'); D.poly(g, Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * PI; return [Math.cos(a) * 1.0 + 0.1, 0.7 + Math.sin(a) * 0.65]; }));
+    g.fillStyle = ink('#8a6a3e', 'print');
+    for (const [x, y, r] of [[0.1, 1.05, 0.2], [-0.4, 0.95, 0.17], [0.6, 0.95, 0.17], [-0.6, 0.78, 0.13], [0.8, 0.78, 0.13]]) D.ell(g, x, y, r, r * 0.8);
+    g.fillStyle = ink('#d8c99a'); D.rect(g, -0.9, 0.62, 2.0, 0.12, 0.06);                                     // plastron
+    g.fillStyle = ink('#7d8650'); D.ell(g, 1.25, 0.9, 0.3, 0.22);                                              // tête
+    g.fillStyle = ink('#d8c99a', 'print'); for (const [x, y] of [[1.2, 1.0], [1.35, 0.85], [1.1, 0.82]]) D.ell(g, x, y, 0.05, 0.04);
+    g.fillStyle = ink('#22262b', 'print'); D.ell(g, 1.38, 0.95, 0.04, 0.04);
+    waves(g, ink, 3.4, 0.5);
+  }, { w: 3.6, h: 1.8, name: 'tortue verte', base: '#3f4a30' });
+}
+
+/** Palétuvier (croisé) : racines-échasses arquées qui plongent dans la vase, couronne dense vert sombre. */
+export function mangrove(seed, { h = 6 } = {}) {
+  return piece((g, ink) => {
+    const r = P2.rng(seed), top = h * 0.45;
+    g.fillStyle = ink('#5b4636');
+    for (let i = 0; i < 7; i++) { const x = (i / 6 - 0.5) * h * 0.55; limb(g, x * 0.25, top * 0.7, x * 0.8, top * 0.65, x, 0, 0.12, 0.1, 10); }
+    limb(g, 0, top * 0.6, 0.05, top * 0.9, 0, top * 1.15, 0.3, 0.2, 8);
+    g.fillStyle = ink(C.mangrove); for (let i = 0; i < 7; i++) { const a = (i / 6) * PI; D.ell(g, Math.cos(a) * h * 0.28, top + h * 0.18 + Math.sin(a) * h * 0.16, h * 0.17, h * 0.12); }
+    g.fillStyle = ink(P2.shade(C.mangrove, 0.12)); for (let i = 0; i < 10; i++) { const a = r() * PI; leaf(g, Math.cos(a) * h * 0.22, top + h * 0.2 + Math.sin(a) * h * 0.12, h * 0.1, a, 0.36); }
+    g.fillStyle = ink('#c9b76a', 'print'); for (let i = 0; i < 6; i++) D.ell(g, (r() - 0.5) * h * 0.4, top + h * 0.2 + r() * h * 0.15, 0.06, 0.09);   // propagules
+    g.fillStyle = ink(C.seaD); D.rect(g, -h * 0.34, 0, h * 0.68, 0.22, 0.1);                                    // l'eau saumâtre
+  }, { w: h * 0.75, h: h * 0.82, name: 'paletuvier', base: '#2e4a36' });
+}
+
+/** Récif corallien : coraux branchus orange, corail cerveau, gorgone violette en éventail, petits poissons. */
+export function coral(seed, { w = 4.2 } = {}) {
+  return piece((g, ink) => {
+    const r = P2.rng(seed);
+    g.fillStyle = ink('#8a5a8e'); for (let i = 0; i < 9; i++) { const a = PI * (0.25 + i * 0.06); limb(g, -1.2, 0.2, -1.2 + Math.cos(a) * 0.6, 0.2 + Math.sin(a) * 0.9, -1.2 + Math.cos(a) * 1.0, 0.2 + Math.sin(a) * 1.9, 0.08, 0.05, 6); }   // gorgone
+    g.fillStyle = ink(C.reef);
+    for (let i = 0; i < 6; i++) { const x = 0.2 + i * 0.28, hh = 0.9 + r() * 0.8; limb(g, x, 0.2, x + (r() - 0.5) * 0.4, hh * 0.6, x + (r() - 0.5) * 0.6, hh, 0.18, 0.1, 8); }
+    g.fillStyle = ink('#f0b45a'); for (let i = 0; i < 5; i++) D.ell(g, 0.3 + r() * 1.4, 0.8 + r() * 0.9, 0.09, 0.09);
+    g.fillStyle = ink('#c9a26a'); D.ell(g, -0.3, 0.35, 0.65, 0.45);                                             // corail cerveau
+    g.fillStyle = ink('#9a7a4a', 'print'); for (let k = 0; k < 4; k++) limb(g, -0.8 + k * 0.1, 0.3 + k * 0.1, -0.3, 0.55 + k * 0.06, 0.2 - k * 0.1, 0.3 + k * 0.1, 0.04, 0.04, 8);
+    g.fillStyle = ink('#f2d04a'); for (const [x, y] of [[1.4, 2.0], [-0.5, 1.6]]) { D.ell(g, x, y, 0.2, 0.11); D.poly(g, [[x + 0.18, y], [x + 0.34, y + 0.1], [x + 0.34, y - 0.1]]); }
+    g.fillStyle = ink('#2b2622', 'print'); for (const [x, y] of [[1.3, 2.02], [-0.6, 1.62]]) D.ell(g, x, y, 0.03, 0.03);
+    g.fillStyle = ink(C.sand); D.rect(g, -w / 2, 0, w, 0.3, 0.12);
+  }, { w, h: 2.4, name: 'recif', base: '#5c3c50' });
+}
+
+/** Poisson-clown, à moitié caché entre les tentacules d'une anémone. */
+export function clownfish() {
+  return piece((g, ink) => {
+    g.fillStyle = ink('#a05a7a'); D.rect(g, -0.45, 0, 0.9, 0.4, 0.15);
+    g.fillStyle = ink('#d98aa8'); for (let i = 0; i < 11; i++) { const x = -0.6 + i * 0.12; limb(g, x * 0.6, 0.35, x, 0.75, x * 1.25 + (i % 2 ? 0.08 : -0.08), 1.05 + (i % 3) * 0.08, 0.09, 0.05, 6); }
+    g.fillStyle = ink('#e07a2a'); D.ell(g, 0.12, 0.82, 0.26, 0.15); D.poly(g, [[0.36, 0.82], [0.52, 0.94], [0.52, 0.7]]);
+    g.fillStyle = ink('#f4f0e2', 'print'); D.rect(g, 0.0, 0.69, 0.05, 0.26);
+    g.fillStyle = ink('#2b2622', 'print'); D.ell(g, -0.06, 0.85, 0.025, 0.025);
+    g.fillStyle = ink('#e3a2bc'); for (let i = 0; i < 5; i++) { const x = -0.5 + i * 0.25; limb(g, x * 0.7, 0.35, x + 0.06, 0.8, x - 0.05, 1.15, 0.08, 0.05, 6); }   // tentacules devant
+  }, { w: 1.6, h: 1.3, name: 'poisson-clown', base: '#7a3e5a' });
+}
+
+/** Crabe fantôme : couleur du sable, yeux en cornes dressées, il ne sort qu'à la nuit sur l'estran. */
+export function ghostCrab() {
+  return piece((g, ink) => {
+    g.fillStyle = ink('#cbb48a'); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) limb(g, s * 0.3, 0.35, s * (0.6 + k * 0.1), 0.45 + k * 0.05, s * (0.75 + k * 0.12), 0.0, 0.07, 0.04, 6);
+    g.fillStyle = ink('#e2cfa5'); D.ell(g, 0, 0.45, 0.45, 0.24);                                                // carapace
+    g.fillStyle = ink('#d6bf92'); D.ell(g, -0.55, 0.55, 0.2, 0.13); D.ell(g, 0.5, 0.5, 0.14, 0.1);            // pinces
+    g.fillStyle = ink('#3b2a1e'); for (const x of [-0.15, 0.15]) { D.rect(g, x - 0.025, 0.6, 0.05, 0.3); D.ell(g, x, 0.93, 0.06, 0.08); }   // yeux en cornes
+    g.fillStyle = ink('#b49c72', 'print'); for (let i = 0; i < 6; i++) D.ell(g, -0.3 + i * 0.12, 0.42 + (i % 2) * 0.08, 0.03, 0.03);
+    g.fillStyle = ink(C.sand); D.rect(g, -0.9, 0, 1.8, 0.1, 0.05);
+  }, { w: 1.8, h: 1.05, name: 'crabe fantome', base: '#8f7a54' });
+}
+
+/** Cocotier de la plage (croisé) : stipe penché, palmes en éventail, noix de coco. */
+export function coconut(seed, { h = 8 } = {}) {
+  return piece((g, ink) => {
+    const r = P2.rng(seed), lean = (r() - 0.5) * 1.6, tx = lean, ty = h * 0.78;
+    g.fillStyle = ink('#8a6a48'); limb(g, 0, 0, lean * 0.2, h * 0.45, tx, ty, 0.34, 0.2, 14);
+    g.fillStyle = ink('#6f5238', 'print'); for (let t = 0.1; t < 0.95; t += 0.08) { const [x, y] = P2.limbPoint(0, 0, lean * 0.2, h * 0.45, tx, ty, t); D.rect(g, x - 0.14, y, 0.28, 0.03); }
+    for (let i = 0; i < 9; i++) { const a = PI * (0.05 + i * 0.11) + (r() - 0.5) * 0.15; g.fillStyle = ink(i % 2 ? '#5f8a4a' : '#4e7a40'); leaf(g, tx, ty, h * (0.32 + r() * 0.08), a - (a > PI / 2 ? -0.35 : 0.35), 0.16); }
+    g.fillStyle = ink('#6b4c2a'); for (const [dx, dy] of [[-0.18, -0.1], [0.15, -0.12], [0, -0.25]]) D.ell(g, tx + dx, ty + dy, 0.16, 0.16);
+  }, { w: h * 0.75, h: h * 1.02, name: 'cocotier', base: '#3a5f42' });
+}
+
+/** Pirogue à balancier des Vezo : coque creusée, balancier, voile carrée rapiécée. */
+export function pirogue() {
+  return piece((g, ink) => {
+    g.fillStyle = ink('#e8dcc0'); D.poly(g, [[-0.1, 0.65], [-0.1, 3.2], [1.5, 0.9]]);                            // voile
+    g.fillStyle = ink('#c9a26a', 'print'); D.rect(g, 0.1, 1.5, 0.5, 0.45); D.rect(g, 0.2, 2.3, 0.3, 0.3);
+    g.fillStyle = ink('#6b4c38'); D.rect(g, -0.16, 0.5, 0.08, 2.8);                                                 // mât
+    g.fillStyle = ink('#7a4e30'); D.poly(g, [[-1.8, 0.75], [1.9, 0.75], [1.5, 0.3], [-1.5, 0.3]]);                  // coque
+    g.fillStyle = ink('#c47a52', 'print'); D.rect(g, -1.5, 0.58, 3.0, 0.07);
+    g.fillStyle = ink('#5b4636'); D.rect(g, -0.9, 0.75, 0.06, 0.35); D.rect(g, 0.7, 0.75, 0.06, 0.35); D.rect(g, -1.1, 1.05, 2.0, 0.06);   // balancier
+    waves(g, ink, 4.2, 0.45);
+  }, { w: 4.4, h: 3.3, name: 'pirogue', base: '#3f4a40' });
+}
+
+/** Crête de vague isolée, pour animer la surface du lagon. */
+export function waveCrest(seed, { w = 2.6 } = {}) {
+  return piece((g, ink) => {
+    const r = P2.rng(seed);
+    g.fillStyle = ink(C.seaD); D.ell(g, 0, 0.1, w * 0.48, 0.35);
+    g.fillStyle = ink(C.sea); D.ell(g, (r() - 0.5) * 0.3, 0.28, w * 0.36, 0.3);
+    g.fillStyle = ink(C.foam); leaf(g, -w * 0.3, 0.45, w * 0.55, 0.15, 0.2);
+    g.fillStyle = ink(C.seaL, 'print'); for (let i = 0; i < 4; i++) D.ell(g, (r() - 0.5) * w * 0.6, 0.2 + r() * 0.2, 0.12, 0.04);
+  }, { w, h: 0.9, name: 'vague', base: C.seaD });
 }
