@@ -1,20 +1,12 @@
-// Mesure d'audience : Vercel Web Analytics (pages vues, sans cookie) et PostHog (événements de découverte).
+// Mesure d'audience : PostHog (événements de découverte) et événements Vercel Web Analytics.
+// Le script de pages vues Vercel est chargé dans index.html.
 // Rien n'est chargé en local ni dans un aperçu hors de Vercel ; `track()` reste alors un simple no-op.
 const POSTHOG_KEY = 'phc_vL9vL35mReuhpUzYBHSzJDezD8Ys3U9nfM38MNEfokQX';
 const POSTHOG_HOST = 'https://eu.i.posthog.com';
 const LIVE = /\.vercel\.app$/.test(location.hostname) || location.hostname === 'madagascar-papercraft.vercel.app';
 
-function addScript(src, attrs = {}) {
-  const s = document.createElement('script');
-  s.src = src; s.defer = true; Object.assign(s, attrs);
-  document.head.appendChild(s);
-  return s;
-}
-
 if (LIVE) {
-  // Vercel Web Analytics : file d'attente puis script servi par Vercel sur le même domaine
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  addScript('/_vercel/insights/script.js');
+  // Vercel Web Analytics est chargé directement dans index.html (balises officielles).
 
   // PostHog : snippet officiel, en mémoire seulement (aucun cookie, aucun stockage local)
   /* eslint-disable */
