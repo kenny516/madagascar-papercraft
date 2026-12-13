@@ -12,7 +12,7 @@ export const REGIONS = [
   { id: 'est', nom: 'Forêt humide de l’Est', lieu: 'Andasibe-Mantadia', x: 30, z: -16, map: [48.45, -18.9],
     texte: "Brumes, lianes et fougères géantes : sur la falaise orientale, l'alizé chargé d'humidité nourrit une forêt " +
       "dense où chantent les indris. C'est le domaine des caméléons, des orchidées et des lémuriens nocturnes." },
-  { id: 'hautes', nom: 'Hautes Terres centrales', lieu: 'Antsirabe, Ambositra, Itremo', x: -2, z: -6, map: [47.0, -19.9],
+  { id: 'hautes', nom: 'Hautes Terres centrales', lieu: 'Antsirabe, Ambositra, Itremo', x: -3, z: -6, map: [47.0, -19.9],
     texte: "Le cœur de l'île, le plus souvent au-dessus de 1 000 m d'altitude : collines de latérite, rizières en " +
       "gradins et villages de maisons en brique rouge. Dans les bois de tapia vit un ver à soie sauvage, et les " +
       "ruisseaux de montagne abritent des grenouilles rares qui ne vivent que là." },

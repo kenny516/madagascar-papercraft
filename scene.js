@@ -47,13 +47,13 @@ const take = (x, z, r) => placed.push([x, z, r]);
 const ROADS = [
   P2.pathLine([[-31, 66], [-28, 40], [-25.2, 24], [-25.4, 14], [-25.6, 4], [-27.5, -6], [-25, -14], [-21, -18]]),
   P2.pathLine([[-25.3, 21], [-14, 24], [-2, 20.5], [8, 18], [20, 17.5], [31, 12], [35, 2], [36, -5]]),
-  P2.pathLine([[-3.6, 21], [-5, 14], [-3, 8], [-1, 4]]),                       // la route des Hautes Terres (type RN7)
+  P2.pathLine([[-3.6, 21], [-5, 14], [-4, 8], [-2, 4]]),                       // la route des Hautes Terres (type RN7)
 ];
 const roadDist = (x, z) => Math.min(...ROADS.map((r) => r.dist(x, z)));
 
 // ---- 1. le sol imprimé --------------------------------------------------------------------------------------------
 const blob = (cx, cz, rx, rz, seed) => { const r = P2.rng(seed), p1 = r() * 6, p2 = r() * 6; return Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * Math.PI * 2, k = 1 + 0.1 * Math.sin(3 * a + p1) + 0.07 * Math.sin(5 * a + p2); return [cx + Math.cos(a) * rx * k, cz + Math.sin(a) * rz * k]; }); };
-const PATCH = { est: [C.estGround, 21, 19], tsingy: [C.tsGround, 19, 16], baobabs: [C.baGround, 17, 19], sud: [C.suGround, 22, 17], hautes: [C.htGround, 12, 14], lagon: [C.sea, 17, 15] };
+const PATCH = { est: [C.estGround, 21, 19], tsingy: [C.tsGround, 19, 16], baobabs: [C.baGround, 17, 19], sud: [C.suGround, 22, 17], hautes: [C.htGround, 11, 14], lagon: [C.sea, 17, 15] };
 H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, bandOf, drifts }) => {
   washes([C.ground, '#d2b48f', '#e2d2b2', '#cfae86']);
   for (const reg of REGIONS) {                                                // les milieux : papier déchiré, un ton par région
