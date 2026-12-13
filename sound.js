@@ -37,7 +37,7 @@ export class Ambience {
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.2);
   }
 
-  /** region : 'est' | 'tsingy' | 'baobabs' | 'sud' | 'lagon' | null (vue d'ensemble) ; night : booléen. */
+  /** region : 'est' | 'hautes' | 'tsingy' | 'baobabs' | 'sud' | 'lagon' | null (vue d'ensemble) ; night : booléen. */
   set(mix) {
     Object.assign(this.mix, mix);
     if (!this.ctx) return;
@@ -97,11 +97,11 @@ export class Ambience {
     const { region, night } = this.mix, t = c.currentTime, far = !region;
     if (night) {
       if (R() < (far ? 0.05 : 0.12)) this._cricket(t + R() * 0.2, far ? 0.3 : 0.6);
-      if ((region === 'est' || (far && R() < 0.3)) && R() < 0.1) this._frog(t + R() * 0.2, far ? 0.3 : 0.7);
+      if ((region === 'est' || region === 'hautes' || (far && R() < 0.3)) && R() < 0.1) this._frog(t + R() * 0.2, far ? 0.3 : 0.7);
       if ((region === 'baobabs' || region === 'tsingy') && R() < 0.012) this._owl(t + 0.1);
     } else {
       if (region === 'est' && R() < 0.07) this._bird(t + R() * 0.2, 0.6);
-      else if ((region === 'baobabs' || region === 'sud' || region === 'tsingy') && R() < 0.035) this._bird(t + R() * 0.2, 0.4, true);
+      else if ((region === 'baobabs' || region === 'sud' || region === 'tsingy' || region === 'hautes') && R() < 0.035) this._bird(t + R() * 0.2, 0.4, true);
       else if (far && R() < 0.025) this._bird(t, 0.25);
       if (region === 'est' && t > this.nextIndri) { this.indri(0.45); this.nextIndri = t + 45 + R() * 40; }
       if (region === 'lagon' && R() < 0.02) this._gull(t + R() * 0.2);

@@ -1,11 +1,12 @@
 # Madagascar en pop-up
 
 Un livre animé en papier découpé, en 3D dans le navigateur, pour découvrir la faune et la flore de Madagascar :
-forêt humide de l'Est, Tsingy de Bemaraha, Allée des Baobabs, forêt épineuse du Sud, et côte et lagon.
+forêt humide de l'Est, Hautes Terres centrales, Tsingy de Bemaraha, Allée des Baobabs, forêt épineuse du Sud, et
+côte et lagon.
 
-- 28 espèces avec leur fiche (noms français, malgache et latin, statut de conservation, anecdote), dont 4 animaux
-  nocturnes (visibles en mode Nuit) et 4 espèces camouflées à trouver dans le décor.
-- 12 missions avec badges, et un quiz de trois questions par région (débloqué quand la région est complète) qui
+- 34 espèces avec leur fiche (noms français, malgache et latin, statut de conservation, anecdote), dont 5 animaux
+  nocturnes (visibles en mode Nuit) et 5 espèces camouflées à trouver dans le décor.
+- 13 missions avec badges, et un quiz de trois questions par région (débloqué quand la région est complète) qui
   donne un tampon dans le carnet. La progression est gardée dans le navigateur (localStorage).
 - Carnet de découvertes, ambiances jour / couchant / nuit, sons d'ambiance et chant de l'indri générés par le code.
 - Visite guidée automatique, liens vers de vraies photos (iNaturalist, Wikimedia Commons).
@@ -19,7 +20,7 @@ python3 -m http.server 8000
 # puis ouvrir http://localhost:8000
 ```
 
-Paramètres d'URL utiles : `?open` (livre ouvert), `?region=est|tsingy|baobabs|sud|lagon`, `?species=indri`, `?night`.
+Paramètres d'URL utiles : `?open` (livre ouvert), `?region=est|hautes|tsingy|baobabs|sud|lagon`, `?species=indri`, `?night`.
 
 ## Fichiers
 

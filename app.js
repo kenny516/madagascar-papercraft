@@ -11,14 +11,14 @@ const el = (tag, attrs = {}, html = '') => { const e = document.createElement(ta
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const REG = Object.fromEntries(REGIONS.map((r) => [r.id, r]));
 const SP = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
-const REGION_COL = { est: '#4e7a4c', tsingy: '#8f8a80', baobabs: '#b8643e', sud: '#d9a441', lagon: '#3f7d86' };
+const REGION_COL = { est: '#4e7a4c', hautes: '#8a9f3a', tsingy: '#8f8a80', baobabs: '#b8643e', sud: '#d9a441', lagon: '#3f7d86' };
 
 // ---- la carte de l'île (dessinée à la main en longitude / latitude) --------------------------------------------------
 const COAST = [[49.27, -11.95], [49.6, -12.5], [49.95, -13.1], [50.17, -14.2], [50.25, -15.0], [50.48, -15.4], [50.2, -15.9], [49.85, -15.45], [49.65, -15.6], [49.75, -16.4], [49.45, -17.2], [49.3, -18.2], [48.95, -19.4], [48.6, -20.4], [48.2, -21.6], [47.85, -22.6], [47.6, -23.4], [47.2, -24.6], [46.9, -25.1], [46.2, -25.2], [45.5, -25.55], [45.1, -25.55], [44.4, -25.2], [43.9, -24.6], [43.65, -23.6], [43.5, -22.8], [43.3, -22.0], [43.75, -21.2], [44.25, -20.3], [44.4, -19.6], [44.2, -18.8], [43.95, -17.8], [44.35, -16.8], [44.45, -16.2], [45.2, -15.9], [46.0, -15.7], [46.5, -15.4], [47.1, -14.8], [47.45, -14.2], [47.9, -13.6], [48.3, -13.4], [48.6, -13.0], [48.9, -12.5]];
 const mp = ([lon, lat]) => [(lon - 43) * 20, (-lat - 11.5) * 20];
 const coastPath = (() => { const r = P2.rng(3); return 'M' + COAST.map((p) => mp(p).map((v) => (v + (r() - 0.5) * 1.2).toFixed(1)).join(' ')).join(' L') + ' Z'; })();
 // la mini-carte est une illustration en papier découpé (île inclinée) : les régions y sont placées à la main
-const MAP_AT = { est: [63, 47], tsingy: [42, 44], baobabs: [39, 59], sud: [38, 82], lagon: [72, 34] };
+const MAP_AT = { est: [63, 47], hautes: [52, 62], tsingy: [42, 44], baobabs: [39, 59], sud: [38, 82], lagon: [72, 34] };
 function drawMap(svg) {
   svg.innerHTML = `<image href="assets/carte.webp" x="0" y="0" width="100" height="102.4"/>`;
   for (const r of REGIONS) {
@@ -52,6 +52,8 @@ const THUMB_PIECE = {
   didierea: () => K.didierea(71, { h: 9 }), aloeHero: () => K.aloe(41, { h: 4.4, tall: true }),
   uroplatus: () => K.uroplatus(), brookesia: () => K.brookesia(), langaha: () => K.langaha(), microcebe: () => K.microcebe(), lepilemur: () => K.lepilemur(),
   humpback: () => K.humpback(), whaleShark: () => K.whaleShark(), seaTurtle: () => K.seaTurtle(), mangrove: () => K.mangrove(63, { h: 7 }),
+  terraces: () => K.riceTerraces(601, { w: 13, h: 6.5, tiers: 5, flooded: 0.3 }), tapia: () => K.tapia(71, { h: 6.2 }), landibe: () => K.landibe(),
+  mantella: () => K.mantella(), brevicaule: () => K.brevicaule(3), tenrec: () => K.tenrec(),
   coral: () => K.coral(65), clownfish: () => K.clownfish(), ghostCrab: () => K.ghostCrab(),
 };
 const thumbCache = {};
@@ -121,11 +123,11 @@ const tabs = $('#tabs');
 const topBar = $('#top');
 const syncTop = () => { if (!topBar.hidden) document.documentElement.style.setProperty('--topH', Math.round(topBar.getBoundingClientRect().bottom) + 'px'); };
 new ResizeObserver(syncTop).observe(topBar); addEventListener('resize', syncTop);
-const TAB_ICON = { '': 'home', est: 'plant', tsingy: 'tsingy', baobabs: 'baobab', sud: 'catta-s', lagon: 'lagon' };
-const TAB_SHORT = { '': 'L’île', est: 'Est', tsingy: 'Tsingy', baobabs: 'Baobabs', sud: 'Sud', lagon: 'Lagon' };
+const TAB_ICON = { '': 'home', est: 'plant', hautes: 'hautes', tsingy: 'tsingy', baobabs: 'baobab', sud: 'catta-s', lagon: 'lagon' };
+const TAB_SHORT = { '': 'L’île', est: 'Est', hautes: 'Plateaux', tsingy: 'Tsingy', baobabs: 'Baobabs', sud: 'Sud', lagon: 'Lagon' };
 const tabBtn = (id, label) => { const b = el('button', { class: 'btn', 'data-region': id, 'aria-pressed': 'false', title: label }, `<img class="ico" src="assets/${TAB_ICON[id]}.webp" alt=""><span class="lg">${label}</span><span class="sh">${TAB_SHORT[id]}</span>`); b.onclick = () => goRegion(id); tabs.appendChild(b); };
 tabBtn('', 'Vue d’ensemble');
-for (const r of REGIONS) tabBtn(r.id, r.nom.replace('Forêt humide de l’Est', 'Forêt de l’Est').replace('Forêt épineuse du Sud', 'Bush épineux'));
+for (const r of REGIONS) tabBtn(r.id, r.nom.replace('Forêt humide de l’Est', 'Forêt de l’Est').replace('Forêt épineuse du Sud', 'Bush épineux').replace('Hautes Terres centrales', 'Hautes Terres'));
 drawMap($('#map'));
 for (const d of document.querySelectorAll('#map .dot')) {
   d.addEventListener('click', () => goRegion(d.dataset.region));
@@ -269,9 +271,10 @@ const MISSIONS = [
   { id: 'botaniste', nom: 'Botaniste', desc: 'Découvrir toutes les plantes', p: () => { const f = ids((s) => s.type === 'flore'); return [has(f), f.length]; } },
   { id: 'gardien', nom: 'Gardien de l’île', desc: 'Rencontrer les espèces en danger critique', p: () => { const f = ids((s) => s.statut === 'CR'); return [has(f), f.length]; } },
   { id: 'lagon', nom: 'Cap sur le lagon', desc: 'Explorer toute la côte et le lagon', p: () => [has(ids((s) => s.region === 'lagon')), ofRegion('lagon').length] },
-  { id: 'explorateur', nom: 'Grand explorateur', desc: 'Compléter les cinq régions', p: () => [REGIONS.filter((r) => regionDone(r.id)).length, REGIONS.length] },
+  { id: 'hautes-terres', nom: 'Au pays du riz', desc: 'Explorer toutes les Hautes Terres', p: () => [has(ids((s) => s.region === 'hautes')), ofRegion('hautes').length] },
+  { id: 'explorateur', nom: 'Grand explorateur', desc: 'Compléter les six régions', p: () => [REGIONS.filter((r) => regionDone(r.id)).length, REGIONS.length] },
   { id: 'bon-eleve', nom: 'Bon élève', desc: 'Réussir un quiz sans faute', p: () => [Math.min(1, QUIZ_OK()), 1] },
-  { id: 'savant', nom: 'Savant', desc: 'Réussir les cinq quiz sans faute', p: () => [QUIZ_OK(), REGIONS.length] },
+  { id: 'savant', nom: 'Savant', desc: 'Réussir les six quiz sans faute', p: () => [QUIZ_OK(), REGIONS.length] },
   { id: 'guide', nom: 'Suivez le guide', desc: 'Suivre la visite guidée jusqu’au bout', p: () => [prog.tour ? 1 : 0, 1] },
   { id: 'carnet-complet', nom: 'Carnet complet', desc: 'Découvrir toutes les espèces', p: () => [found.size, SPECIES.length] },
 ];

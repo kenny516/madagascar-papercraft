@@ -12,6 +12,10 @@ export const REGIONS = [
   { id: 'est', nom: 'Forêt humide de l’Est', lieu: 'Andasibe-Mantadia', x: 30, z: -16, map: [48.45, -18.9],
     texte: "Brumes, lianes et fougères géantes : sur la falaise orientale, l'alizé chargé d'humidité nourrit une forêt " +
       "dense où chantent les indris. C'est le domaine des caméléons, des orchidées et des lémuriens nocturnes." },
+  { id: 'hautes', nom: 'Hautes Terres centrales', lieu: 'Antsirabe, Ambositra, Itremo', x: -2, z: -6, map: [47.0, -19.9],
+    texte: "Le cœur de l'île, le plus souvent au-dessus de 1 000 m d'altitude : collines de latérite, rizières en " +
+      "gradins et villages de maisons en brique rouge. Dans les bois de tapia vit un ver à soie sauvage, et les " +
+      "ruisseaux de montagne abritent des grenouilles rares qui ne vivent que là." },
   { id: 'tsingy', nom: 'Tsingy de Bemaraha', lieu: 'Ouest, patrimoine mondial', x: -28, z: -26, map: [44.75, -18.7],
     texte: "Une cathédrale de calcaire taillée par la pluie : des aiguilles grises tranchantes comme des lames, des " +
       "gorges profondes et des forêts sèches suspendues où bondissent les propithèques blancs." },
@@ -37,6 +41,7 @@ export const STATUTS = {
   UNESCO: { code: '★', label: 'Patrimoine mondial UNESCO (1990)', color: '#5e8a86' },
   DOM: { code: '—', label: 'Animal domestique', color: '#8a7a62' },
   NE: { code: 'NE', label: 'Non évalué par l’UICN', color: '#8a8a7a' },
+  CULT: { code: '—', label: 'Plante cultivée', color: '#8a7a62' },
 };
 
 export const SPECIES = [
@@ -85,6 +90,47 @@ export const SPECIES = [
       "aplatie, échancrée et nervurée imite à la perfection une feuille morte rongée. La nuit, il chasse les insectes.",
     fait: "Il n'a pas de paupières : pour nettoyer ses grands yeux, il les lèche avec sa langue. On l'appelle aussi " +
       "« gecko satanique » à cause des petites cornes au-dessus de ses yeux." },
+  // ---- Hautes Terres centrales -------------------------------------------------------------------------------------
+  { id: 'rizieres', region: 'hautes', type: 'paysage', piece: 'terraces', at: [0, -6], nom: 'Rizières en terrasses', malgache: 'Tanimbary',
+    latin: 'Oryza sativa (riz)', statut: 'CULT', taille: '—', regime: '—',
+    texte: "Le riz est la base des repas malgaches. Sur les Hautes Terres, autour d'Antananarivo, d'Antsirabe ou de " +
+      "Fianarantsoa, les collines sont taillées en gradins pour retenir l'eau des rizières.",
+    fait: "Un Malgache mange en moyenne environ 150 kg de riz par an, et le riz fournit plus de la moitié des calories " +
+      "de la journée. En malgache, « prendre un repas » se dit d'ailleurs « mihinam-bary » : manger du riz." },
+  { id: 'tapia', region: 'hautes', type: 'flore', piece: 'tapia', at: [-7, -0.5], nom: 'Tapia', malgache: 'Tapia',
+    latin: 'Uapaca bojeri', statut: 'LC', taille: '3 à 5 m, parfois jusqu’à 12 m', regime: '—',
+    texte: "Ce petit arbre trapu forme des bois clairs sur les pentes des Hautes Terres, entre 500 et 1 800 m " +
+      "d'altitude. Son écorce épaisse lui permet de survivre aux feux de brousse qui balaient les collines.",
+    fait: "Ses fruits, les voan'tapia, sont comestibles. La coutume veut qu'on les ramasse une fois tombés : les " +
+      "cueillir sur l'arbre est fady, c'est-à-dire interdit." },
+  { id: 'landibe', region: 'hautes', type: 'faune', piece: 'landibe', at: [-4.6, 2.6], cache: true,
+    indice: "Deux petits cocons gris pendent d'un rameau, au pied du tapia, à gauche de la scène.",
+    nom: 'Landibe, le ver à soie sauvage', malgache: 'Landibe',
+    latin: 'Borocera cajani', statut: 'NE', taille: '—', regime: 'Feuilles, surtout de tapia (chenille)',
+    texte: "Ce papillon de nuit est un ver à soie sauvage : sa chenille vit surtout dans les bois de tapia et tisse " +
+      "un cocon de soie, le soherina. Les cocons se ramassent d'avril à juin, puis en septembre et octobre.",
+    fait: "Sa soie sert à tisser les lamba et les lambamena, les linceuls dans lesquels on enveloppe les défunts, " +
+      "renouvelés lors du famadihana, le retournement des morts. On ne sait pas l'élever : il vit libre dans les tapias." },
+  { id: 'mantella', region: 'hautes', type: 'faune', piece: 'mantella', at: [6.5, 3], nom: 'Mantella de Cowan', malgache: null,
+    latin: 'Mantella cowanii', statut: 'EN', taille: '22 à 29 mm', regime: 'Petits invertébrés',
+    texte: "Noire avec des taches rouge orangé à la base des pattes, elle vit au bord des ruisseaux de montagne, entre " +
+      "les rochers mouillés et moussus, de 1 380 à 2 120 m d'altitude, près d'Antoetra, de Betafo et d'Itremo.",
+    fait: "On ne la voit qu'à la saison des pluies, à l'aube et au crépuscule. C'est l'une des grenouilles les plus " +
+      "menacées de l'île : il en resterait peut-être moins de 500 adultes, victimes du commerce, des feux et de la " +
+      "dégradation de leurs ruisseaux." },
+  { id: 'brevicaule', region: 'hautes', type: 'flore', piece: 'brevicaule', at: [3, 7], nom: 'Pachypodium brevicaule', malgache: null,
+    latin: 'Pachypodium brevicaule', statut: 'VU', taille: 'Tronc de 2 à 8 cm de haut, 10 à 40 cm de large', regime: '—',
+    texte: "Une plante étonnante : son tronc plat et bosselé, gris argenté, ressemble à un caillou posé sur la roche. " +
+      "Elle pousse dans les fentes des quartzites, du sud d'Antananarivo jusqu'au massif d'Itremo.",
+    fait: "Sur ce tronc presque invisible s'ouvrent de grandes fleurs jaune vif. Comme presque tous les Pachypodium, " +
+      "elle est inscrite à l'annexe II de la CITES : son commerce international est contrôlé." },
+  { id: 'tenrec', region: 'hautes', type: 'faune', piece: 'tenrec', at: [-1.5, 5.5], nuit: true,
+    nom: 'Tenrec rayé des hautes terres', malgache: null,
+    latin: 'Hemicentetes nigriceps', statut: 'LC', taille: '12 à 16 cm, 70 à 160 g', regime: 'Vers de terre surtout',
+    texte: "Noir rayé de blanc, sans queue, le museau pointu, il fouille la nuit les lisières de forêt près des champs " +
+      "et des rizières, à la recherche de vers de terre. Ses piquants barbelés se détachent facilement.",
+    fait: "Il « parle » en frottant les piquants de son dos : ce crissement, en partie ultrasonore, porte à plus de " +
+      "10 m, et la mère s'en sert pour guider ses petits. De mai à octobre, il s'engourdit chaque jour pour économiser son énergie." },
   // ---- Tsingy -------------------------------------------------------------------------------------------------------
   { id: 'tsingy', region: 'tsingy', type: 'paysage', piece: 'tsingyLandmark', at: [0, -5], nom: 'Les Tsingy', malgache: 'Tsingy',
     latin: 'Karst calcaire', statut: 'UNESCO', taille: 'Aiguilles jusqu’à 70 m', regime: '—',
@@ -231,6 +277,11 @@ export const QUIZ = {
     { q: 'Comment les familles d’indris marquent-elles leur territoire chaque matin ?', choix: ['En chantant en chœur', 'En frappant les troncs', 'En laissant des odeurs'], ok: 0 },
     { q: 'L’arbre du voyageur est un proche parent…', choix: ['du palmier', 'du bananier', 'du baobab'], ok: 1 },
     { q: 'Avec quoi l’aye-aye cherche-t-il les larves sous l’écorce ?', choix: ['Sa longue langue', 'Un doigt très long et fin', 'Ses dents seules'], ok: 1 },
+  ],
+  hautes: [
+    { q: 'Que veut dire « mihinam-bary » en malgache ?', choix: ['Manger du riz, c’est-à-dire prendre un repas', 'Planter le riz', 'Aller à la rizière'], ok: 0 },
+    { q: 'À quoi sert la soie du landibe, le ver à soie sauvage ?', choix: ['À faire des filets de pêche', 'À tisser les lambamena, les linceuls des défunts', 'À fabriquer du papier'], ok: 1 },
+    { q: 'Comment le tenrec rayé guide-t-il ses petits ?', choix: ['En sifflant', 'En tapant le sol', 'En frottant les piquants de son dos'], ok: 2 },
   ],
   tsingy: [
     { q: 'Que veut dire « tsingy » ?', choix: ['Là où l’on ne peut pas marcher pieds nus', 'La pierre qui chante', 'La forêt grise'], ok: 0 },

@@ -1,4 +1,4 @@
-// Madagascar en pop-up : le monde de papier (sol imprimé, quatre régions, pièces vedettes, remplissage, vie) et la
+// Madagascar en pop-up : le monde de papier (sol imprimé, six régions, pièces vedettes, remplissage, vie) et la
 // caméra qui glisse d'une région à l'autre. L'interface (app.js) pilote la caméra via `cam` et lit `featured`.
 //
 // FICHE PAPIER (SKILL.md section 3)
@@ -47,12 +47,13 @@ const take = (x, z, r) => placed.push([x, z, r]);
 const ROADS = [
   P2.pathLine([[-31, 66], [-28, 40], [-25.2, 24], [-25.4, 14], [-25.6, 4], [-27.5, -6], [-25, -14], [-21, -18]]),
   P2.pathLine([[-25.3, 21], [-14, 24], [-2, 20.5], [8, 18], [20, 17.5], [31, 12], [35, 2], [36, -5]]),
+  P2.pathLine([[-3.6, 21], [-5, 14], [-3, 8], [-1, 4]]),                       // la route des Hautes Terres (type RN7)
 ];
 const roadDist = (x, z) => Math.min(...ROADS.map((r) => r.dist(x, z)));
 
 // ---- 1. le sol imprimé --------------------------------------------------------------------------------------------
 const blob = (cx, cz, rx, rz, seed) => { const r = P2.rng(seed), p1 = r() * 6, p2 = r() * 6; return Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * Math.PI * 2, k = 1 + 0.1 * Math.sin(3 * a + p1) + 0.07 * Math.sin(5 * a + p2); return [cx + Math.cos(a) * rx * k, cz + Math.sin(a) * rz * k]; }); };
-const PATCH = { est: [C.estGround, 21, 19], tsingy: [C.tsGround, 19, 16], baobabs: [C.baGround, 17, 19], sud: [C.suGround, 22, 17], lagon: [C.sea, 17, 15] };
+const PATCH = { est: [C.estGround, 21, 19], tsingy: [C.tsGround, 19, 16], baobabs: [C.baGround, 17, 19], sud: [C.suGround, 22, 17], hautes: [C.htGround, 12, 14], lagon: [C.sea, 17, 15] };
 H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, bandOf, drifts }) => {
   washes([C.ground, '#d2b48f', '#e2d2b2', '#cfae86']);
   for (const reg of REGIONS) {                                                // les milieux : papier déchiré, un ton par région
@@ -80,6 +81,11 @@ H.printGround(({ g, ppu, X, Z, rnd: r, washes, torn, bandOf, drifts }) => {
     } else if (inR('tsingy', x, z)) {                                         // fissures du calcaire
       if (r() < 0.35) { g.strokeStyle = P2.rgba(C.limeD, 0.45); g.lineWidth = 0.07 * ppu; g.beginPath(); g.moveTo(px, pz); g.lineTo(px + (r() - 0.5) * ppu * 1.6, pz + (r() - 0.5) * ppu * 0.8); g.lineTo(px + (r() - 0.5) * ppu * 2.4, pz + (r() - 0.5) * ppu * 1.2); g.stroke(); }
       else { g.fillStyle = P2.rgba(r() < 0.5 ? '#e2ddd0' : '#8f8a80', 0.5); g.beginPath(); g.arc(px, pz, (0.06 + r() * 0.08) * ppu, 0, 7); g.fill(); }
+    } else if (inR('hautes', x, z)) {                                         // herbe verte, latérite à nu, petites rizières
+      const q = r();
+      if (q < 0.5) { g.strokeStyle = P2.rgba(r() < 0.6 ? '#7f9446' : '#a3a95e', 0.5); g.lineWidth = 0.06 * ppu; g.beginPath(); g.moveTo(px, pz); g.lineTo(px + (r() - 0.5) * 4, pz - 4 - r() * 5); g.stroke(); }
+      else if (q < 0.8) { g.fillStyle = P2.rgba(r() < 0.6 ? C.laterite : C.brick, 0.42); g.beginPath(); g.ellipse(px, pz, (0.1 + r() * 0.2) * ppu, (0.06 + r() * 0.1) * ppu, r() * 3, 0, 7); g.fill(); }
+      else if (q < 0.84) { g.fillStyle = P2.rgba(r() < 0.5 ? C.paddy : C.riceL, 0.55); g.fillRect(px, pz, (0.5 + r() * 0.6) * ppu, (0.25 + r() * 0.2) * ppu); }
     } else if (inR('lagon', x, z)) {                                          // rides et reflets de l'eau
       g.strokeStyle = P2.rgba(r() < 0.6 ? C.foam : C.seaD, 0.4); g.lineWidth = 0.06 * ppu; g.beginPath(); g.moveTo(px, pz); g.quadraticCurveTo(px + 0.4 * ppu, pz - 0.15 * ppu, px + 0.8 * ppu, pz); g.stroke();
     } else if (inR('lagon', x, z, 1.25)) {                                    // la plage : grains et coquillages
@@ -143,6 +149,11 @@ const FILL = {
   wave: { make: (s) => K.waveCrest(s), r: 1.6, sway: 0.5 },
   coralS: { make: (s) => K.coral(s, { w: 3 }), r: 1.7 },
   seaRock: { make: (s) => K.rock(s, { col: '#7d8a86', w: 2.6 }), r: 1.3 },
+  tapiaS: { make: (s) => K.tapia(s, { h: 4 + (s % 3) * 0.6 }), cross: true, r: 2.0, sway: 0.25, tall: true },
+  house: { make: (s) => K.highHouse(s, { tone: ((s % 3) - 1) * 0.06 }), r: 2.4, n: 3, tall: true },
+  paddy: { make: (s) => K.riceTerraces(s, { w: 5, h: 2.2, tiers: 3 }), r: 2.6 },
+  graniteRock: { make: (s) => K.rock(s, { col: C.granite, w: 2.8 }), r: 1.3 },
+  greenGrass: { make: (s) => K.dryGrass(s, { col: '#9aa651' }), r: 1.1, sway: 0.7 },
 };
 const fill = (kind, x, z, scale = 1) => { const f = FILL[kind]; return put(kind, x, z, { cross: !!f.cross, scale, sway: f.sway || 0, make: f.make, r: f.r, n: f.n || 4 }); };
 
@@ -173,10 +184,21 @@ const BUILD = {
   tortoise: (x, z) => [H.popup(...K.tortoise(), { x, z, yaw: 0.1, scale: 1.55 }), H.popup(...K.tortoise(), { x: x + 2.3, z: z - 1.4, yaw: -0.2, scale: 1.1 })],
   didierea: (x, z) => [H.popup(...K.didierea(71, { h: 9 }), { x, z, cross: true, yaw: 0.45, sway: 0.15 })],
   aloeHero: (x, z) => [H.popup(...K.aloe(41, { h: 4.4, tall: true }), { x, z, yaw: -0.1, scale: 1.2, sway: 0.15 })],
+  terraces: (x, z) => [
+    ...H.stack(x, z, [
+      { ...pp(K.riceTerraces(601, { w: 13, h: 6.5, tiers: 5, flooded: 0.3 })), d: 0 },
+      { ...pp(K.riceTerraces(602, { w: 10.5, h: 4.4, tiers: 4, flooded: 0.5 })), d: 1.2, dx: 1.4 },
+      { ...pp(K.riceTerraces(603, { w: 8, h: 2.4, tiers: 2, flooded: 0.7 })), d: 2.4, dx: -1.6 },
+    ], { yaw: -0.03 }),
+    H.popup(...K.highHouse(604), { x: x + 7.6, z: z + 1.4, yaw: -0.1, scale: 0.95 })],
+  tapia: (x, z) => [H.popup(...K.tapia(71, { h: 6.2 }), { x, z, cross: true, yaw: 0.46, sway: 0.2 })],
+  mantella: (x, z) => [H.popup(...K.mantella(), { x, z, yaw: -0.08, scale: 1.1 })],
+  brevicaule: (x, z) => [H.popup(...K.brevicaule(3), { x, z, yaw: 0.08, scale: 1.1 })],
   // cachés : à taille réelle du décor, sans rien qui les signale
   uroplatus: (x, z) => (H.popup(...K.fernTuft(808), { x: x + 1.5, z: z - 0.6, yaw: -0.1, scale: 0.8, sway: 0.5 }), [H.popup(...K.uroplatus(), { x, z, yaw: 0.12, scale: 0.95 })]),
   brookesia: (x, z) => (H.popup(...K.rock(809, { col: C.lime, w: 2.6 }), { x: x - 1.9, z: z - 0.5, yaw: 0.1 }), [H.popup(...K.brookesia(), { x, z, yaw: -0.08, scale: 0.9 })]),
   langaha: (x, z) => (H.popup(...K.dryGrass(810), { x: x - 1.2, z: z + 0.4, yaw: 0.1, sway: 0.6 }), [H.popup(...K.langaha(), { x, z, yaw: 0.06, scale: 1.05, sway: 0.2 })]),
+  landibe: (x, z) => (H.popup(...K.dryGrass(811, { col: '#9aa651' }), { x: x + 1.3, z: z - 0.5, yaw: -0.1, sway: 0.6 }), [H.popup(...K.landibe(), { x, z, yaw: 0.06, scale: 0.95, sway: 0.25 })]),
   // nocturnes : ils restent pliés à plat tant qu'il fait jour (app.js les lève à la nuit)
   microcebe: (x, z) => [H.popup(...K.microcebe(), { x, z, yaw: 0.05, scale: 1.5 })],
   lepilemur: (x, z) => [H.popup(...K.lepilemur(), { x, z, yaw: -0.05, scale: 1.3 })],
@@ -187,6 +209,7 @@ const BUILD = {
   mangrove: (x, z) => [H.popup(...K.mangrove(63, { h: 7 }), { x, z, cross: true, yaw: 0.45, sway: 0.15 })],
   coral: (x, z) => [H.popup(...K.coral(65), { x, z, yaw: -0.05, scale: 1.15 })],
   clownfish: (x, z) => (H.popup(...K.coral(66, { w: 2.6 }), { x: x + 1.4, z: z - 0.7, yaw: 0.08, scale: 0.75 }), [H.popup(...K.clownfish(), { x, z, yaw: -0.06, scale: 0.85, sway: 0.4 })]),
+  tenrec: (x, z) => [H.popup(...K.tenrec(), { x, z, yaw: 0.05, scale: 1.3 })],
   ghostCrab: (x, z) => [H.popup(...K.ghostCrab(), { x, z, yaw: 0.05, scale: 1.5 })],
 };
 function pp([pts, paint]) { return { pts, paint }; }
@@ -195,7 +218,7 @@ for (const sp of SPECIES) {
   const handles = BUILD[sp.piece](x, z);
   let height = 0; for (const h of handles) height = Math.max(height, h.size * 12);
   featured[sp.id] = { handles, x, z, height: Math.max(2.5, Math.min(height, 12)), sp };
-  take(x, z, sp.piece === 'tsingyLandmark' ? 7 : sp.piece === 'humpback' ? 4.2 : sp.piece === 'zebu' ? 4.2 : sp.piece === 'catta' ? 3.4 : sp.cache ? 2.2 : 2.6);
+  take(x, z, sp.piece === 'tsingyLandmark' || sp.piece === 'terraces' ? 7 : sp.piece === 'humpback' ? 4.2 : sp.piece === 'zebu' ? 4.2 : sp.piece === 'catta' ? 3.4 : sp.cache ? 2.2 : 2.6);
   if (sp.region === 'est') LIFE.est.push([x, z]);
 }
 
@@ -205,6 +228,7 @@ const MENU = {
   tsingy: { back: ['tsingy', 'tsingy', 'tsingy', 'kily'], mid: ['tsingy', 'euphorbia', 'pachy', 'limeRock'], low: ['limeRock', 'grassPale', 'euphorbia', 'grass'], n: [14, 12, 20] },
   baobabs: { back: ['baobab', 'baobab', 'kily', 'bottle'], mid: ['bottle', 'termite', 'grass', 'kily'], low: ['grass', 'grass', 'redRock', 'termite', 'grassPale'], n: [10, 10, 24] },
   sud: { back: ['didierea', 'didierea', 'kily', 'bottle', 'aloeTall'], mid: ['didierea', 'aloe', 'euphorbia', 'aloeTall'], low: ['aloe', 'euphorbia', 'grassPale', 'redRock'], n: [12, 14, 24] },
+  hautes: { back: ['tapiaS', 'tapiaS', 'house', 'paddy'], mid: ['tapiaS', 'graniteRock', 'greenGrass', 'paddy'], low: ['greenGrass', 'greenGrass', 'redRock', 'graniteRock'], n: [9, 9, 18] },
   lagon: { back: ['coconut', 'coconut', 'mangroveS', 'coconut'], mid: ['wave', 'pirogue', 'coralS', 'wave'], low: ['wave', 'wave', 'seaRock', 'coralS'], n: [10, 9, 16] },
 };
 for (const reg of REGIONS) {

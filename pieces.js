@@ -26,6 +26,8 @@ export const C = {
   suGround: '#e2cfa5', spiny: '#7f9a5a', spinyL: '#a3b06a', aloe: '#7a9a7c', coral: '#e07a3a', ochre: '#d9a441',
   // côte et lagon
   sea: '#6fa8a6', seaD: '#3f7d86', seaL: '#a9d1c6', foam: '#f4f0e2', sand: '#ead7ab', mangrove: '#3d6b4a', reef: '#e08a6a',
+  // hautes terres
+  htGround: '#aeb27c', rice: '#7fa043', riceL: '#a7c25a', paddy: '#a3c7bb', brick: '#a4503a', quartz: '#e4d8c8', granite: '#8f8b80',
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -655,4 +657,148 @@ export function waveCrest(seed, { w = 2.6 } = {}) {
     g.fillStyle = ink(C.foam); leaf(g, -w * 0.3, 0.45, w * 0.55, 0.15, 0.2);
     g.fillStyle = ink(C.seaL, 'print'); for (let i = 0; i < 4; i++) D.ell(g, (r() - 0.5) * w * 0.6, 0.2 + r() * 0.2, 0.12, 0.04);
   }, { w, h: 0.9, name: 'vague', base: C.seaD });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// HAUTES TERRES CENTRALES (rizières en gradins, bois de tapia, ruisseaux de montagne, quartzites d'Itremo)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Rizières en terrasses : une colline taillée en gradins. Chaque gradin porte une bande de riz (deux verts) ou une
+ *  eau de repiquage qui reflète le ciel, retenue par une diguette de latérite. */
+export function riceTerraces(seed, { w = 12, h = 6, tiers = 5, flooded = 0.35 } = {}) {
+  const r = P2.rng(seed), th = h / tiers;
+  const half = (i) => (w / 2) * (1 - (i / tiers) * 0.7);
+  const right = [[w / 2, 0]];
+  for (let i = 0; i < tiers; i++) {
+    const x0 = half(i), x1 = half(i + 1), d = x0 - x1, y = (i + 1) * th;
+    right.push([x0 - d * 0.22, y - th * 0.12], [x1 + d * 0.12, y]);
+  }
+  const pts = [...right, [0, h * 1.03], ...right.slice().reverse().map(([x, y]) => [-x, y])];
+  const wet = Array.from({ length: tiers }, () => r() < flooded);
+  return [P2.roughen(pts, r, { amp: 0.008 }), (P) => {
+    P.gradient(P2.shade(C.laterite, 0.06), P2.shade(C.lateriteD, -0.06), 0.3); P.felt(0.5);
+    for (let i = 0; i < tiers; i++) {                                         // le champ de chaque gradin
+      const y0 = i * th, y1 = (i + 1) * th, xa = half(i), xb = half(i + 1), d = xa - xb;
+      const col = wet[i] ? C.paddy : i % 2 ? C.rice : C.riceL;
+      P.layer((g) => { g.fillStyle = col; g.beginPath(); g.moveTo(-xa + d * 0.06, y0 + th * 0.16); g.lineTo(xa - d * 0.06, y0 + th * 0.16); g.lineTo(xa - d * 0.2, y1 - th * 0.2); g.lineTo(-xa + d * 0.2, y1 - th * 0.2); g.closePath(); g.fill(); }, col, { lip: 0.8, shadow: 0.9 });
+    }
+    P.draw((g) => {                                                            // rangs de riz, reflets du ciel dans l'eau
+      const q = P2.rng(seed + 11);
+      for (let i = 0; i < tiers; i++) {
+        const y0 = i * th + th * 0.2, y1 = (i + 1) * th - th * 0.24, xa = half(i) - (half(i) - half(i + 1)) * 0.12;
+        if (wet[i]) {
+          g.fillStyle = 'rgba(244,248,240,0.55)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse((q() - 0.5) * xa * 1.6, y0 + q() * (y1 - y0), 0.35 + q() * 0.5, 0.05, 0, 0, 7); g.fill(); }
+          g.fillStyle = '#5f8a3a'; for (let x = -xa + 0.3; x < xa - 0.2; x += 0.45) for (const yy of [y0 + 0.12, (y0 + y1) / 2]) { g.beginPath(); g.ellipse(x + (q() - 0.5) * 0.1, yy, 0.05, 0.1, 0, 0, 7); g.fill(); }
+        } else {
+          g.strokeStyle = P2.shade(i % 2 ? C.rice : C.riceL, -0.22); g.lineWidth = 0.05;
+          for (let x = -xa + 0.25; x < xa - 0.15; x += 0.3) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 0.04, y1); g.stroke(); }
+        }
+      }
+    });
+    P.innerShade(P2.shade(C.lateriteD, -0.4), { alpha: 0.3, blurPx: 10 });
+  }];
+}
+
+/** Tapia (croisé) : petit arbre trapu au tronc tordu et à l'écorce épaisse qui résiste au feu, couronne ronde de
+ *  feuilles coriaces, fruits jaune-brun (voan'tapia). */
+export function tapia(seed, { h = 5.5 } = {}) {
+  return piece((g, ink) => {
+    const r = P2.rng(seed), w = h, cy = h * 0.64;
+    g.fillStyle = ink('#4f3e33'); limb(g, 0, 0, -0.3, h * 0.25, 0.05, h * 0.52, h * 0.13, h * 0.08, 10);
+    limb(g, 0, h * 0.36, -w * 0.13, h * 0.46, -w * 0.22, h * 0.6, h * 0.055, h * 0.03, 8); limb(g, 0.05, h * 0.42, w * 0.14, h * 0.5, w * 0.2, h * 0.62, h * 0.05, h * 0.028, 8);
+    g.fillStyle = ink('#75645a', 'print'); for (let i = 0; i < 12; i++) D.rect(g, -h * 0.05 + r() * h * 0.08 - 0.1 * (i % 2), 0.15 + r() * h * 0.34, 0.05, 0.25 + r() * 0.35, 0.02);   // écorce fissurée
+    g.fillStyle = ink('#4b6034'); for (let i = 0; i < 7; i++) { const a = (i / 6) * PI; D.ell(g, Math.cos(a) * w * 0.3, cy + Math.sin(a) * h * 0.15, w * 0.2, h * 0.15); }
+    g.fillStyle = ink('#617a3e'); for (let i = 0; i < 16; i++) { const a = 0.15 + r() * (PI - 0.3), rr = 0.12 + r() * 0.22; D.ell(g, Math.cos(a) * w * rr * 1.35, cy + Math.sin(a) * h * rr * 0.75, w * 0.07, w * 0.05, a); }
+    g.fillStyle = ink('#7f9550'); for (let i = 0; i < 8; i++) { const a = 0.4 + r() * (PI - 0.8); D.ell(g, Math.cos(a) * w * 0.2, cy + h * 0.04 + Math.sin(a) * h * 0.14, w * 0.055, w * 0.04, a); }
+    g.fillStyle = ink('#c9973a', 'print'); for (let i = 0; i < 9; i++) D.ell(g, (r() - 0.5) * w * 0.75, cy - h * 0.06 + r() * h * 0.16, h * 0.018, h * 0.018);   // fruits
+  }, { w: h * 1.05, h: h * 0.95, name: 'tapia', base: '#33452a' });
+}
+
+/** Landibe : le ver à soie sauvage des bois de tapia ; une chenille velue sur un rameau et deux cocons gris
+ *  (soherina) suspendus, presque de la couleur de l'écorce. */
+export function landibe() {
+  return piece((g, ink) => {
+    g.fillStyle = ink('#4f3e33'); limb(g, -0.1, 0, -0.05, 0.9, 0.15, 1.85, 0.2, 0.12, 8); limb(g, 0.1, 1.3, 0.6, 1.45, 1.05, 1.85, 0.1, 0.06, 8);   // rameau de tapia
+    g.fillStyle = ink('#5d733d'); for (const [x, y, a] of [[1.05, 1.85, 0.7], [0.15, 1.85, 1.5], [-0.05, 1.0, 2.7], [0.75, 1.62, -0.2], [0.04, 1.55, 2.2]]) leaf(g, x, y, 0.5, a, 0.6);
+    g.fillStyle = ink('#bcb197'); limb(g, 0.55, 1.5, 0.55, 1.45, 0.55, 1.36, 0.05, 0.05, 3); D.ell(g, 0.55, 1.14, 0.17, 0.3, 0.12);    // cocon pendu
+    g.fillStyle = ink('#a69a80'); limb(g, -0.05, 0.92, -0.2, 0.9, -0.32, 0.8, 0.05, 0.05, 3); D.ell(g, -0.35, 0.6, 0.15, 0.28, -0.2);
+    g.strokeStyle = ink('#ddd4bd', 'print'); g.lineWidth = 0.025;
+    for (const [x, y, rx, ry] of [[0.55, 1.14, 0.17, 0.3], [-0.35, 0.6, 0.15, 0.28]]) for (const k of [-0.5, 0, 0.5]) { g.beginPath(); g.ellipse(x, y + k * ry * 0.6, rx * 0.8, ry * 0.25, 0, 0, PI); g.stroke(); }   // soie
+    const body = Array.from({ length: 7 }, (_, i) => [0.32 + i * 0.1, 1.47 + i * 0.05 + Math.sin(i * 1.3) * 0.025]);
+    g.fillStyle = ink('#6e5c4a'); for (const [x, y] of body) D.ell(g, x, y + 0.06, 0.07, 0.065);                 // chenille
+    g.fillStyle = ink('#3a2c22'); D.ell(g, 1.02, 1.85, 0.07, 0.06);
+    g.strokeStyle = ink('#e6d9bb', 'print'); g.lineWidth = 0.02;
+    for (const [x, y] of body) for (const dx of [-0.04, 0.03]) { g.beginPath(); g.moveTo(x + dx, y + 0.1); g.lineTo(x + dx * 2, y + 0.2); g.stroke(); }   // poils
+  }, { w: 2.2, h: 2.2, name: 'landibe', base: '#4f3e33' });
+}
+
+/** Mantella de Cowan : petite grenouille noire aux taches rouge orangé à la base des pattes, sur un rocher moussu au
+ *  bord d'un ruisseau de montagne. */
+export function mantella() {
+  return piece((g, ink) => {
+    g.fillStyle = ink('#6f9aa0'); D.ell(g, 0.1, 0.15, 1.45, 0.15);                                             // le ruisseau
+    g.fillStyle = ink('#6f6c65'); D.poly(g, [[-1.15, 0], [1.05, 0], [1.15, 0.55], [0.55, 1.05], [-0.4, 1.1], [-1.05, 0.7]]);   // rocher de granite
+    g.fillStyle = ink(C.granite); D.poly(g, [[-0.9, 0.15], [0.5, 0.12], [0.55, 0.85], [-0.6, 0.92]]);
+    g.fillStyle = ink('#5f8a46'); D.ell(g, -0.35, 1.06, 0.55, 0.13); D.ell(g, 0.7, 0.86, 0.35, 0.12); D.ell(g, -0.95, 0.5, 0.15, 0.3);   // mousse humide
+    g.fillStyle = ink('#1f1c1a'); limb(g, -0.3, 1.24, -0.62, 1.34, -0.55, 1.12, 0.2, 0.1, 6); limb(g, -0.55, 1.12, -0.22, 1.08, 0.0, 1.12, 0.09, 0.06, 5);   // patte arrière repliée
+    g.fillStyle = ink('#1f1c1a'); D.ell(g, 0.05, 1.33, 0.48, 0.22);                                             // corps
+    g.fillStyle = ink('#1f1c1a'); D.ell(g, 0.5, 1.4, 0.2, 0.16);                                                // tête
+    g.fillStyle = ink('#1f1c1a'); limb(g, 0.35, 1.26, 0.45, 1.14, 0.58, 1.12, 0.09, 0.06, 4);                   // patte avant
+    g.fillStyle = ink('#d8432b', 'print'); D.ell(g, -0.42, 1.3, 0.13, 0.08); D.ell(g, 0.38, 1.22, 0.08, 0.06); D.ell(g, -0.25, 1.12, 0.1, 0.035);   // taches rouges
+    g.fillStyle = ink('#4a4a48', 'print'); D.ell(g, 0.55, 1.47, 0.06, 0.055);
+    g.fillStyle = ink('#d8d4c8', 'print'); D.ell(g, 0.56, 1.48, 0.02, 0.02); for (const [x, w] of [[-1.0, 0.2], [-0.2, 0.12], [0.9, 0.16]]) D.ell(g, x, 0.08, w, 0.025);
+  }, { w: 3.1, h: 1.9, name: 'mantella', base: '#4a4842' });
+}
+
+/** Pachypodium brevicaule : un tronc plat et bosselé, gris argenté, à ras d'une dalle de quartzite, quelques
+ *  feuilles et de grandes fleurs jaune vif. */
+export function brevicaule(seed = 1) {
+  return piece((g, ink) => {
+    const r = P2.rng(seed);
+    g.fillStyle = ink(C.quartz); D.poly(g, [[-1.55, 0], [1.55, 0], [1.35, 0.45], [0.6, 0.6], [-0.7, 0.55], [-1.4, 0.35]]);   // quartzite
+    g.fillStyle = ink(P2.shade(C.quartz, -0.12)); D.poly(g, [[0.25, 0], [1.55, 0], [1.35, 0.45], [0.6, 0.55]]);
+    g.fillStyle = ink('#a6aa9a'); for (const [x, y, rx, ry] of [[-0.85, 0.66, 0.3, 0.18], [0.85, 0.68, 0.32, 0.18], [-0.45, 0.74, 0.5, 0.27], [0.35, 0.76, 0.55, 0.28], [0.0, 0.92, 0.45, 0.24]]) D.ell(g, x, y, rx, ry);   // le tronc plat
+    const stems = [[-0.15, 0.95, -0.25, 1.65], [0.4, 0.95, 0.6, 1.5], [0.15, 1.0, 0.2, 1.8]];
+    g.fillStyle = ink('#6d7a48'); for (const [x0, y0, x1, y1] of stems) limb(g, x0, y0, (x0 + x1) / 2, (y0 + y1) / 2, x1, y1, 0.06, 0.04, 5);   // hampes
+    g.fillStyle = ink('#4f7a45'); for (const [x, y] of [[-0.65, 0.86], [0.3, 1.02], [0.85, 0.8]]) for (let k = 0; k < 4; k++) leaf(g, x, y, 0.3, PI * (0.2 + k * 0.2), 0.32);
+    g.fillStyle = ink('#f2c62e'); for (const [, , x, y] of stems) for (let k = 0; k < 5; k++) leaf(g, x, y, 0.24, k * 2 * PI / 5 + 0.3, 0.62);   // fleurs
+    g.fillStyle = ink('#c98d1e', 'print'); for (const [, , x, y] of stems) D.ell(g, x, y, 0.06, 0.06);
+    g.fillStyle = ink('#c9ccbc', 'print'); D.ell(g, -0.25, 0.95, 0.28, 0.07); D.ell(g, 0.45, 0.85, 0.2, 0.05);
+    g.fillStyle = ink('#5e6052', 'print'); for (let i = 0; i < 26; i++) D.ell(g, (r() - 0.5) * 1.9, 0.55 + r() * 0.45, 0.03, 0.03);   // épines
+    g.fillStyle = ink('#c7b8a6', 'print'); for (let i = 0; i < 6; i++) D.rect(g, -1.3 + r() * 2.5, 0.08 + r() * 0.3, 0.3, 0.025);   // veines du quartzite
+  }, { w: 3.3, h: 2.0, name: 'pachypodium brevicaule', base: '#6f705e' });
+}
+
+/** Tenrec rayé des hautes terres : petit insectivore noir rayé de clair, museau pointu, sans queue, hérissé de
+ *  piquants ; il fouille l'herbe la nuit à la recherche de vers de terre. */
+export function tenrec() {
+  return piece((g, ink) => {
+    g.fillStyle = ink('#6f7f45'); D.ell(g, 0.05, 0.15, 1.35, 0.15);                                           // touffe d'herbe
+    g.fillStyle = ink('#2a2420'); for (const x of [-0.35, 0.5]) D.rect(g, x - 0.08, 0.06, 0.16, 0.35, 0.05);   // pattes
+    g.fillStyle = ink('#1c1816'); for (let i = 0; i < 12; i++) { const a = PI * (0.12 + 0.76 * i / 11); leaf(g, 0.1 + Math.cos(a) * 0.62, 0.52 + Math.sin(a) * 0.34, 0.3, a + 0.25, 0.22); }   // piquants
+    g.fillStyle = ink('#2a2420'); D.ell(g, 0.1, 0.55, 0.78, 0.42);                                             // corps
+    g.fillStyle = ink('#2a2420'); D.poly(g, [[-0.5, 0.75], [-1.2, 0.42], [-1.22, 0.34], [-0.55, 0.3]]);        // museau pointu
+    g.strokeStyle = ink('#e6d9a8', 'print'); g.lineWidth = 0.07; g.lineCap = 'round';
+    for (const f of [0.45, 0.68, 0.9]) { g.beginPath(); g.ellipse(0.12, 0.52, 0.76 * f, 0.4 * f, 0, PI * 0.12, PI * 0.88); g.stroke(); }   // bandes claires
+    g.fillStyle = ink('#e6d9a8', 'print'); D.ell(g, -0.62, 0.66, 0.16, 0.035, -0.3);
+    g.fillStyle = ink('#0e0c0b', 'print'); D.ell(g, -0.66, 0.56, 0.055, 0.05); D.ell(g, -1.2, 0.38, 0.05, 0.045);
+    g.fillStyle = ink('#c48a8a', 'print'); limb(g, -0.25, 0.12, -0.6, 0.02, -0.95, 0.1, 0.05, 0.04, 6);       // un ver de terre
+    g.fillStyle = ink('#8fa058', 'print'); for (let i = 0; i < 9; i++) leaf(g, -1.2 + i * 0.3, 0.05, 0.28, PI * (0.3 + (i % 3) * 0.2), 0.18);
+  }, { w: 3.2, h: 1.95, name: 'tenrec raye', base: '#2a2420' });
+}
+
+/** Maison des Hautes Terres : deux niveaux de brique rouge, toit pentu, véranda à colonnes fines à l'étage. */
+export function highHouse(seed, { tone = 0 } = {}) {
+  return piece((g, ink) => {
+    const r = P2.rng(seed), brick = P2.shade(C.brick, tone);
+    g.fillStyle = ink(brick); D.rect(g, -1.5, 0, 3.0, 2.6);
+    g.fillStyle = ink('#4b3b2f'); D.poly(g, [[-1.85, 2.5], [1.85, 2.5], [0.95, 4.2], [-0.95, 4.2]]);           // toit de chaume
+    g.fillStyle = ink('#6b4c3a'); D.rect(g, -1.65, 1.22, 3.3, 0.12);                                          // plancher de la véranda
+    g.fillStyle = ink('#eadcbc'); for (const x of [-1.45, -0.5, 0.5, 1.45]) D.rect(g, x - 0.05, 1.32, 0.1, 1.2);   // colonnes
+    g.fillStyle = ink('#eadcbc'); D.rect(g, -1.5, 1.6, 3.0, 0.06);                                            // garde-corps
+    g.fillStyle = ink('#34414a', 'print'); D.rect(g, -0.25, 0, 0.5, 0.95); for (const x of [-1.05, 0.75]) D.rect(g, x, 0.4, 0.32, 0.5);   // porte et fenêtres
+    for (const x of [-0.95, 0.65]) D.rect(g, x, 1.75, 0.3, 0.5);
+    g.fillStyle = ink(P2.shade(brick, -0.2), 'print'); for (let i = 0; i < 26; i++) D.rect(g, -1.4 + r() * 2.6, 0.1 + r() * 2.3, 0.22, 0.03);   // joints de brique
+    g.fillStyle = ink('#6e5a44', 'print'); for (let i = 0; i < 14; i++) { const t = r(); D.rect(g, -1.7 + t * 3.4 * 0.95, 2.6 + r() * 1.4 * (1 - Math.abs(t - 0.5)), 0.03, 0.35); }   // brins de chaume
+  }, { w: 3.9, h: 4.3, name: 'maison des hautes terres', base: '#5a3a2c' });
 }

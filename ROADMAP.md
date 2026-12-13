@@ -39,15 +39,14 @@ Quand une image arrive, il suffit de l'ajouter à `ILLU` (espèces) ou à `BADGE
 - **Images** : une illustration par oiseau et un badge.
 - **Dépend de** : rien. Peut démarrer tout de suite.
 
-### 2. Les Hautes Terres et l'Isalo (6e région)
-- **Contenu** : rizières en terrasses, massif gréseux de l'Isalo, piscine naturelle et palmier bismarckia.
-  Espèces : grenouille mantella dorée, propithèque de Verreaux, maki catta des rochers et pachypodium de l'Isalo.
-- **Étapes** :
-  1. Sol en terrasses vertes et canyons ocre.
-  2. Pièces de papier et fiches.
-  3. Quiz, onglet et point sur la mini-carte.
-- **Images** : 5 illustrations et une icône d'onglet.
-- **Dépend de** : la place sur la page. La région se place au centre de l'île, entre l'Est et le Sud.
+### 2. Les Hautes Terres (6e région) : fait
+- **Fait** : la région « Hautes Terres centrales » (Antsirabe, Ambositra, Itremo) avec rizières en terrasses, maison
+  en brique, tapia, landibe (ver à soie sauvage, caché), mantella de Cowan, Pachypodium brevicaule et tenrec rayé
+  (de nuit), quiz, onglet, point sur la mini-carte et mission « Au pays du riz ».
+- **Choix** : la mantella de Cowan remplace la mantella dorée, qui vit dans l'Est (Moramanga) et pas sur les
+  Hautes Terres. L'Isalo (grès, bismarckia, propithèque de Verreaux) reste une idée pour plus tard.
+- **Reste à faire** : de vraies illustrations en papier découpé pour les fiches et une icône d'onglet dessinée à la
+  main (l'icône actuelle est tirée de la pièce des rizières).
 
 ### 3. Page « L'île menacée »
 - **Contenu** : une carte de la couverture forestière avec un curseur de 1950 à aujourd'hui. On y voit aussi les
@@ -114,7 +113,7 @@ Avant les gros ajouts de texte :
 Ensuite, du contenu :
 
 3. Les oiseaux (1).
-4. Les Hautes Terres et l'Isalo (2).
+4. ~~Les Hautes Terres (2).~~ Fait.
 5. L'île menacée (3).
 
 Enfin, les finitions :
