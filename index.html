@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Madagascar en pop-up · faune et flore de l’Île Rouge</title>
-<meta name="description" content="Un livre animé en papier pour découvrir la faune et la flore de Madagascar : forêt humide, tsingy, baobabs, forêt épineuse, côte et lagon.">
+<meta name="description" content="Un livre animé en papier pour découvrir la faune et la flore de Madagascar : forêt humide, Hautes Terres, tsingy, baobabs, forêt épineuse, côte et lagon.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -104,6 +104,8 @@
     #top { flex-wrap: wrap; }
     .tools { margin-left: auto; }
     #tabs { order: 2; flex-basis: 100%; flex-wrap: nowrap; justify-content: center; padding-top: 0; }
+    #tabs .lg { display: none; }                                              /* sept onglets : les noms courts tiennent sur une ligne */
+    #tabs .sh { display: inline; }
   }
   @media (max-width: 1000px) {
     #tabs { gap: 6px; }
@@ -112,7 +114,7 @@
     .tools .btn { font-size: .66rem; letter-spacing: .08em; padding: .62em .75em; }
   }
   @media (max-width: 700px) {
-    #tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 2px 0 4px; }
+    #tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 2px 0 4px; }
     #tabs .btn { display: flex; flex-direction: column; align-items: center; gap: .3em; padding: .45em .2em .5em; font-size: .58rem; letter-spacing: .05em; white-space: normal; text-align: center; line-height: 1.1; }
     #tabs .btn .ico { margin: 0; height: 22px; }
     #tabs .lg { display: none; }
@@ -371,7 +373,7 @@
   @media (max-height: 560px) and (min-width: 600px) {
     #top { flex-wrap: nowrap; gap: 6px; top: 6px; }
     .brand { display: none; }
-    #tabs { order: 0; flex: 1; flex-basis: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 0; max-width: 500px; }
+    #tabs { order: 0; flex: 1; flex-basis: auto; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 0; max-width: 500px; }
     #tabs .btn { display: flex; flex-direction: column; align-items: center; gap: .25em; padding: .4em .2em .45em; font-size: .56rem; letter-spacing: .05em; white-space: normal; line-height: 1.1; }
     #tabs .btn .ico { margin: 0; height: 18px; }
     #tabs .lg { display: none; }
