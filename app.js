@@ -1,7 +1,7 @@
 // L'interface du livre : couverture, onglets des régions, mini-carte, fiches des espèces, carnet de découvertes,
 // sélection des pièces dans la scène 3D, déplacements de la caméra et heure du jour.
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
-import { REGIONS, SPECIES, STATUTS, ISLAND, QUIZ } from './data.js';
+import { REGIONS, SPECIES, STATUTS, ISLAND, QUIZ, SOURCES } from './data.js';
 import * as K from './pieces.js';
 import { Ambience } from './sound.js';
 import { track } from './analytics.js';
@@ -180,6 +180,13 @@ function photoLinks(sp) {
   const commons = `<a class="btn" target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=${e}">Wikimedia ↗</a>`;
   return sp.type === 'paysage' ? commons : `<a class="btn" target="_blank" rel="noopener" href="https://www.inaturalist.org/taxa/search?q=${e}">iNaturalist ↗</a>` + commons;
 }
+// les sources de la fiche : un rabat replié en bas de la fiche, chaque page s'ouvre dans un nouvel onglet
+function sourceList(sp) {
+  const list = SOURCES[sp.id] || [];
+  if (!list.length) return '';
+  const items = list.map(([t, u]) => `<li><a target="_blank" rel="noopener" href="${esc(u)}">${esc(t)} ↗</a></li>`).join('');
+  return `<details class="sources"><summary><span class="label">Sources</span><span class="n">${list.length}</span></summary><ol>${items}</ol></details>`;
+}
 // depuis une liste (pastilles, carnet, précédent / suivant) : un caché donne un indice, un nocturne attend la nuit
 function tryOpen(id) {
   const sp = SP[id];
@@ -212,6 +219,7 @@ function openSpecies(id, fly = true) {
     <p>${esc(sp.texte)}</p>
     <div class="fact"><img class="flower" src="assets/hibiscus.webp" alt=""><span class="label">Le saviez-vous ?</span>${esc(sp.fait)}</div>
     <div class="photos" title="Photos de naturalistes et de photographes, ouvertes dans un nouvel onglet"><span class="label">En vrai</span>${photoLinks(sp)}</div>
+    ${sourceList(sp)}
     </div></div>
     <div class="nav"><button class="arw" data-go="${list[(i - 1 + list.length) % list.length].id}"><img src="assets/arrow-left.webp" alt="">Précédent</button><button class="arw" data-go="${list[(i + 1) % list.length].id}">Suivant<img src="assets/arrow-right.webp" alt=""></button></div>`;
   fiche.querySelector('.close').onclick = () => { tourPause(true); closeFiche(true); };
