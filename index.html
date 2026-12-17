@@ -197,6 +197,20 @@
   .photos { margin-top: .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
   .photos .label { font-size: .62rem; margin-right: .1rem; }
   .photos a { text-decoration: none; font-size: .62rem; padding: .6em .75em; letter-spacing: .1em; }
+  .sources { margin-top: .7rem; padding-top: .55rem; border-top: 1px dashed rgb(74 44 28 / .35); }
+  .sources summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: .45em; }
+  .sources summary::-webkit-details-marker { display: none; }
+  .sources summary::before { content: '▸'; font-size: .7rem; transition: transform .2s; }
+  .sources[open] summary::before { transform: rotate(90deg); }
+  .sources summary .label { font-size: .62rem; }
+  .sources summary .n { font-size: .62rem; font-weight: 600; min-width: 1.5em; height: 1.5em; display: inline-grid; place-items: center; border-radius: 50%;
+    background: var(--paper), #f6e4b8; box-shadow: 0 0 0 1px rgb(74 44 28 / .45); }
+  .sources summary:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+  .sources ol { margin: .45rem 0 0; padding-left: 1.3rem; font-size: .78rem; line-height: 1.35; }
+  .sources li { margin: .2rem 0; }
+  .sources li::marker { font-weight: 600; color: var(--accent); }
+  .sources a { color: var(--ink); text-decoration: underline; text-decoration-color: rgb(74 44 28 / .35); text-underline-offset: 2px; overflow-wrap: anywhere; }
+  .sources a:hover { text-decoration-color: var(--accent); color: var(--accent); }
   /* ---- visite guidée ---- */
   #tourBar { position: fixed; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%) rotate(.3deg); z-index: 15; width: min(440px, calc(100vw - 16px));
     padding: .6rem .75rem .7rem; display: grid; grid-template-columns: 1fr auto; gap: .45rem .6rem; align-items: center; }

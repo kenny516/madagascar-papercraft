@@ -308,3 +308,196 @@ export const QUIZ = {
     { q: 'Que se passe-t-il quand la mer devient trop chaude pour les coraux ?', choix: ['Ils grandissent plus vite', 'Ils blanchissent', 'Ils changent de place'], ok: 1 },
   ],
 };
+
+// les sources de chaque fiche : pages lues pour vérifier les faits (statut, taille, régime, texte, anecdote)
+export const SOURCES = {
+  indri: [
+    ['Liste rouge UICN (2020)', 'https://www.iucnredlist.org/species/10826/115565566'],
+    ['Animal Diversity Web', 'https://animaldiversity.org/accounts/Indri_indri/'],
+    ['Primate Info Net, université du Wisconsin', 'https://primate.wisc.edu/primate-info-net/pin-factsheets/pin-factsheet-indri/'],
+    ['De Gregorio et al., Current Zoology', 'https://academic.oup.com/cz/article/69/1/41/6528847'],
+  ],
+  parson: [
+    ['Animal Diversity Web', 'https://animaldiversity.org/accounts/Calumma_parsonii/'],
+    ['Guinness World Records', 'https://guinnessworldrecords.com/world-records/90451-largest-chameleon'],
+    ['National Geographic', 'https://www.nationalgeographic.com/animals/reptiles/facts/chameleon'],
+    ['Mongabay (bilan UICN 2014)', 'https://news.mongabay.com/2014/11/chameleon-crisis-extinction-threatens-36-of-worlds-chameleons/'],
+  ],
+  ravinala: [
+    ['Liste rouge UICN (2021)', 'https://www.iucnredlist.org/species/137831330/137904098'],
+    ['Haevermans et al., Scientific Reports (2021)', 'https://link.springer.com/10.1038/s41598-021-01161-1'],
+    ['National Tropical Botanical Garden', 'https://ntbg.org/database/plants/detail/ravenala-madagascariensis'],
+    ['Université de Floride (IFAS)', 'https://ask.ifas.ufl.edu/publication/st565'],
+  ],
+  orchidee: [
+    ['Natural History Museum, Londres (2021)', 'https://www.nhm.ac.uk/discover/news/2021/september/moth-predicted-to-exist-by-darwin-and-wallace-becomes-a-new-species.html'],
+    ['Smithsonian Gardens', 'https://si.edu/object/angraecum-sesquipedale:ofeo-sg_2018-0370A'],
+    ['Jardin botanique de l’université de Cambridge', 'https://www.botanic.cam.ac.uk/the-garden/plant-list/angraecum-sesquipedale'],
+    ['Kew, liste CITES des orchidées (2022)', 'https://www.kew.org/sites/default/files/2022-05/CITES%20Appendix%20II%20Orchid%20Checklist%202022_EN.pdf'],
+  ],
+  fougere: [
+    ['Janssen et Rakotondrainibe, Adansonia (2008)', 'https://zenodo.org/records/5190422/files/source.pdf'],
+    ['Species+ (CITES)', 'https://speciesplus.net/api/v1/taxon_concepts/53778'],
+    ['Loiseau et al., Annals of Botany (2019)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6948215'],
+  ],
+  ayeaye: [
+    ['Liste rouge UICN (2020)', 'https://www.iucnredlist.org/species/6302/115560793'],
+    ['Duke Lemur Center', 'https://lemur.duke.edu/discover/meet-the-lemurs/aye-aye'],
+    ['Zoo de San Diego, fiche aye-aye', 'https://ielc.libguides.com/sdzg/factsheets/ayeaye/characteristics'],
+  ],
+  uroplatus: [
+    ['Smithsonian’s National Zoo', 'https://nationalzoo.si.edu/animals/phantastic-leaf-tailed-gecko'],
+    ['The Reptile Database', 'https://reptile-database.reptarium.cz/Uroplatus/phantasticus'],
+    ['BBC Wildlife (Discover Wildlife)', 'https://www.discoverwildlife.com/animal-facts/reptiles/satanic-leaf-tailed-gecko'],
+  ],
+  rizieres: [
+    ['FMI, « Rice Production in Madagascar » (2025)', 'https://meetings.imf.org/-/media/Files/Publications/Selected-Issues-Papers/2025/English/SIPEA2025028.ashx'],
+    ['Laventure et al., Cahiers Santé (1996)', 'https://core.ac.uk/download/39852448.pdf'],
+    ['Rice, revue scientifique (2021)', 'https://link.springer.com/10.1186/s12284-021-00479-8'],
+    ['Touzard, CIRAD (2003)', 'https://open-library.cirad.fr/files/4/1113__TOUZARD_2003.pdf'],
+  ],
+  tapia: [
+    ['Liste rouge UICN (2019)', 'https://www.iucnredlist.org/species/128420724/128421310'],
+    ['Malaisse et al., Les vers à soie malgaches (Univ. de Liège)', 'https://orbi.uliege.be/bitstream/2268/153902/1/chap10.pdf'],
+  ],
+  landibe: [
+    ['Razafimanantsoa et al., BASE (2012)', 'https://popups.uliege.be/1780-4507/index.php?id=10044'],
+    ['La filière de la soie sauvage, Univ. de Liège', 'https://orbi.uliege.be/bitstream/2268/154174/1/chap20.pdf'],
+    ['La soie de landibe, Univ. de Liège', 'https://orbi.uliege.be/bitstream/2268/154173/1/chap19.pdf'],
+  ],
+  mantella: [
+    ['Edmonds et al., PeerJ (2024)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11412227/'],
+    ['Plan d’action Mantella cowanii 2021-2025 (UICN SSC)', 'https://www.iucn-amphibians.org/wp-content/uploads/sites/4/2021/09/2021_Mantella_cowanii_Final-English.pdf'],
+  ],
+  brevicaule: [
+    ['Liste rouge UICN (2015)', 'https://www.iucnredlist.org/species/69222187/69228608'],
+    ['CITES, examen périodique (Madagascar, 2015)', 'https://cites.org/sites/default/files/fra/com/pc/22/F-PC22-20-03-02%20Rev1.pdf'],
+    ['CITES, liste des Pachypodium (Kew, 2024)', 'https://cites.org/sites/default/files/documents/F-PC27-41-07.pdf'],
+  ],
+  tenrec: [
+    ['Animal Diversity Web', 'https://animaldiversity.org/accounts/Hemicentetes_nigriceps/'],
+    ['Stephenson et al., Oryx (2019)', 'https://www.cambridge.org/core/product/4A715369BFEFA954A1948FB3D589E27D/core-reader'],
+  ],
+  tsingy: [
+    ['UNESCO, Centre du patrimoine mondial', 'https://whc.unesco.org/en/list/494/'],
+    ['Madagascar National Parks', 'https://parcs-madagascar.com/en/parc/tsingy-de-bemaraha-2/'],
+    ['National Geographic (2009)', 'https://www.nationalgeographic.com/magazine/article/stone-forest'],
+    ['UICN, World Heritage Outlook', 'https://worldheritageoutlook.iucn.org/node/1041'],
+  ],
+  decken: [
+    ['Duke Lemur Center, évaluations UICN 2020', 'https://lemur.duke.edu/new-iucn-assessments'],
+    ['Handbook of the Mammals of the World, vol. 3 (2013), via Plazi', 'https://treatment.plazi.org/GgServer/xml/5D3287905C44FFFAAB2BF9498650FC32'],
+    ['New England Primate Conservancy', 'https://neprimateconservancy.org/?p=19166'],
+    ['Duke Lemur Center, fiche propithèque', 'https://lemur.duke.edu/?p=727'],
+  ],
+  pachypodium: [
+    ['Kew, Plants of the World Online', 'https://powo.science.kew.org/taxon/80705-1'],
+    ['Liste rouge UICN (2020)', 'https://www.iucnredlist.org/species/69222038/69226017'],
+    ['CITES, liste de référence Pachypodium (2024)', 'https://cites.org/sites/default/files/documents/E-PC27-41-07.pdf'],
+    ['Oxford Botanic Garden & Herbaria', 'https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/OP/Pachypodium'],
+  ],
+  brookesia: [
+    ['Liste rouge UICN (2011, publiée 2020)', 'https://www.iucnredlist.org/species/3083/176092775'],
+    ['The Reptile Database', 'https://reptile-database.reptarium.cz/Brookesia/perarmata'],
+    ['CITES, proposition CoP12 Prop. 56 (2002)', 'https://cites.org/sites/default/files//eng/cop/12/prop/E12-P56.pdf'],
+    ['Musée Koenig (ZFMK), Bonn', 'https://www.zfmk.de/en/node/15895'],
+  ],
+  baobab: [
+    ['PROTA (Pl@ntUse) – Adansonia grandidieri', 'https://uses.plantnet-project.org/en/Adansonia_grandidieri_(PROTA)'],
+    ['Wan et al., Nature 2024 – L’essor des baobabs à Madagascar', 'https://www.nature.com/articles/s41586-024-07447-4.pdf'],
+    ['Kitony et al., Nature Communications 2024 – génome du baobab', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11470940'],
+    ['Patrut et al. 2015 – Datation des grands baobabs de Grandidier (CIRAD)', 'https://agritrop.cirad.fr/577391'],
+  ],
+  zebu: [
+    ['Lauvergne & Souvenir Zafindrajaona 1992 – Biométrie du zébu malgache', 'https://revues.cirad.fr/index.php/REMVT/article/download/8944/8938/8945'],
+    ['Rijke-Epstein 2023 – Making Malagasy Zebu (Cambridge)', 'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/B0EED00ECFD5BABCF620F9855FE454B6/S0010417523000208a.pdf/making_malagasy_zebu_the_biopolitics_of_cattle_commodification_in_socialist_madagascar_19601978.pdf'],
+    ['Magnier et al. 2022 – Histoire génétique des bovins de Madagascar (G3)', 'https://doaj.org/article/b7dbfd2d3f834205b3223f73c41a6a3f'],
+    ['Starkey & Rasamoela – Moyens de transport intermédiaires à Madagascar (PIARC)', 'https://www.piarc.org/ressources/documents/458,5.3-TC3-20-2002-Starkey.pdf'],
+  ],
+  fosa: [
+    ['Liste rouge UICN – Cryptoprocta ferox (2015)', 'https://www.iucnredlist.org/species/5760/45197189'],
+    ['San Diego Zoo Wildlife Alliance – fiche Fossa', 'https://ielc.libguides.com/sdzg/factsheets/fossa/summary'],
+    ['San Diego Zoo – Fossa', 'https://animals.sandiegozoo.org/node/177'],
+    ['Animal Diversity Web – Eupleridae', 'https://animaldiversity.org/accounts/Eupleridae/'],
+  ],
+  microcebe: [
+    ['Liste rouge UICN – Microcebus berthae (2022)', 'https://www.iucnredlist.org/species/41573/215090010'],
+    ['Dammhahn & Kappeler 2008, Oecologia (PMC)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2515545'],
+    ['Animal Diversity Web – Microcebus berthae', 'https://animaldiversity.org/accounts/Microcebus_berthae/'],
+    ['Primate Info Net – Microcèbes', 'https://primate.wisc.edu/primate-info-net/pin-factsheets/pin-factsheet-mouse-lemur/'],
+  ],
+  langaha: [
+    ['Liste rouge UICN – Langaha madagascariensis (2011)', 'https://www.iucnredlist.org/species/172813/6922957'],
+    ['Tingle 2012 – Écologie comportementale (Herp. Cons. Biol.)', 'https://herpconbio.org/Volume_7/Issue_3/Tingle_2012.pdf'],
+    ['CITES CoP13 – Proposition d’inscription du genre Langaha', 'https://cites.org/sites/default/files/eng/cop/13/prop/E13-P28.pdf'],
+    ['D’Cruze 2008 – Envenimation par Langaha (DOAJ)', 'https://doaj.org/article/fbc9029505444bc89d26c36e924e6f7f'],
+  ],
+  catta: [
+    ['Liste rouge UICN – Lemur catta (2020)', 'https://www.iucnredlist.org/species/11496/115565760'],
+    ['Duke Lemur Center – Maki catta', 'https://lemur.duke.edu/?p=802'],
+    ['Animal Diversity Web – Lemur catta', 'https://animaldiversity.org/accounts/Lemur_catta/'],
+    ['Primate Info Net (Univ. Wisconsin) – fiche maki catta', 'https://primate.wisc.edu/primate-info-net/pin-factsheets/pin-factsheet-ring-tailed-lemur/'],
+  ],
+  tortue: [
+    ['Évaluation Liste rouge UICN – Astrochelys radiata (Chelonian Research Monographs)', 'https://chelonian.org/wp-content/uploads/file/CRM%206/07-RLA-Astrochelys_radiata.pdf'],
+    ['Animal Diversity Web – Astrochelys radiata', 'https://animaldiversity.org/accounts/Astrochelys_radiata/'],
+    ['AMNH (Ology) – Tortue radiée', 'https://amnh.org/explore/ology/ology-cards/129-radiated-tortoise'],
+    ['Guinness World Records – tortues les plus âgées', 'https://www.guinnessworldrecords.com/news/2022/1/190-year-old-jonathan-becomes-worlds-oldest-tortoise-ever-688683'],
+  ],
+  didierea: [
+    ['Liste rouge UICN – Didierea madagascariensis (2019)', 'https://www.iucnredlist.org/species/128095524/128098574'],
+    ['Kew, Plants of the World Online – Didierea madagascariensis', 'https://powo.science.kew.org/taxon/69521-1'],
+    ['Guide CITES d’identification des plantes succulentes', 'https://cites.org/sites/default/files/vc-files/files/Succulent-Plants_ID_guide_swedish_epa.pdf'],
+    ['Kew, Plants of the World Online – genre Portulacaria (Didiereaceae)', 'https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:32713-1'],
+  ],
+  aloe: [
+    ['Liste rouge UICN – Aloe divaricata (2020)', 'https://www.iucnredlist.org/species/110039563/110040111'],
+    ['PROTA (Pl@ntUse) – Aloe vaombe et autres aloès malgaches', 'https://uses.plantnet-project.org/en/Aloe_vaombe_(PROTA)'],
+    ['Kew, Plants of the World Online – Aloe divaricata', 'https://powo.science.kew.org/taxon/529407-1'],
+    ['Rakotoarisoa et al. 2014 – statut de conservation des aloès de Madagascar', 'https://repository.up.ac.za/items/34751562-42af-4796-8d0b-a82a12e2544a/full'],
+  ],
+  lepilemur: [
+    ['Liste rouge UICN – Lepilemur leucopus (2020)', 'https://www.iucnredlist.org/species/11618/115566334'],
+    ['Animal Diversity Web – Lepilemur leucopus', 'https://animaldiversity.org/accounts/Lepilemur_leucopus/'],
+    ['New England Primate Conservancy – Lépilémur à pieds blancs', 'https://neprimateconservancy.org/?p=37337'],
+  ],
+  baleine: [
+    ['NOAA Fisheries – Baleine à bosse', 'https://www.fisheries.noaa.gov/species/humpback-whale'],
+    ['UICN, groupe cétacés – évaluations 2018', 'https://iucn-csg.org/35-updated-cetacean-red-list-assessments-published-in-nov-2018/'],
+    ['Saisho 2016 – Baleines à Sainte-Marie (Univ. La Réunion)', 'https://hal.univ-reunion.fr/hal-02047513/document'],
+    ['Voices in the Sea (UC San Diego) – chant', 'https://voicesinthesea.ucsd.edu/species/additionalContent/humpbackAC1.html'],
+  ],
+  requin: [
+    ['FishBase – Rhincodon typus', 'https://www.fishbase.se/summary/Rhincodon-typus'],
+    ['Marine Megafauna Foundation – Requins-baleines de Madagascar', 'https://marinemegafauna.org/whale-sharks/madagascar-research-project'],
+    ['Diamant et al. 2018, Endangered Species Research', 'https://int-res.com/abstracts/esr/v36/p49-58'],
+    ['Mongabay 2018 – Nosy Be', 'https://news.mongabay.com/2018/08/madagascar-where-young-whale-sharks-party/'],
+  ],
+  fano: [
+    ['NOAA Fisheries – Tortue verte', 'https://www.fisheries.noaa.gov/species/green-turtle'],
+    ['Animal Diversity Web – Chelonia mydas', 'https://animaldiversity.org/accounts/Chelonia_mydas/'],
+    ['UICN – mise à jour de la Liste rouge, oct. 2025', 'https://iucn.org/press-release/202510/arctic-seals-threatened-climate-change-birds-decline-globally-iucn-red-list'],
+  ],
+  honko: [
+    ['FAO – Mangroves de Madagascar', 'https://www.fao.org/4/j1533e/J1533E24.htm'],
+    ['Polidoro et al. 2010, PLoS ONE (Liste rouge des mangroves)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2851656'],
+    ['ICRAF – fiche Rhizophora mucronata', 'https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=18093'],
+    ['Malagasyword – noms malgaches de Rhizophora', 'https://enw.malagasyword.org/bins/teny2/Rhizophora'],
+  ],
+  recif: [
+    ['NOAA CoRIS – Qu’est-ce qu’un corail ?', 'https://coris.noaa.gov/about/what_are'],
+    ['NOAA Ocean Service – blanchissement', 'https://oceanservice.noaa.gov/education/tutorial_corals/coral08_climatechange.html'],
+    ['DOC Nouvelle-Zélande – coraux à la CITES', 'https://www.doc.govt.nz/globalassets/documents/about-doc/role/international/cites-corals.pdf'],
+    ['Botosoamananto et al. 2021, Diversity (Toliara)', 'https://mdpi.com/1424-2818/13/10/486'],
+  ],
+  clown: [
+    ['FishBase – Amphiprion akallopisos', 'https://fishbase.se/summary/8017'],
+    ['Animal Diversity Web – Amphiprion percula', 'https://animaldiversity.org/accounts/Amphiprion_percula'],
+  ],
+  crabe: [
+    ['Fourmanoir 1954 – Crabes de la côte ouest de Madagascar', 'https://decapoda.nhm.org/pdfs/32145/32145.pdf'],
+    ['SeaLifeBase – Ocypode ceratophthalmus', 'https://sealifebase.se/summary/Ocypode-ceratophthalmus.html'],
+    ['Burrows & Hoyle 1973, J. Exp. Biol. (course)', 'https://scilit.com/publications/5ef70cbabacdb17de8c4438df9a201fd'],
+    ['DOSITS – sons des crabes fantômes', 'https://dosits.org/b1ov'],
+  ],
+};
