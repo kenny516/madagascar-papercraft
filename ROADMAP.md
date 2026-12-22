@@ -45,8 +45,9 @@ Quand une image arrive, il suffit de l'ajouter à `ILLU` (espèces) ou à `BADGE
   (de nuit), quiz, onglet, point sur la mini-carte et mission « Au pays du riz ».
 - **Choix** : la mantella de Cowan remplace la mantella dorée, qui vit dans l'Est (Moramanga) et pas sur les
   Hautes Terres. L'Isalo (grès, bismarckia, propithèque de Verreaux) reste une idée pour plus tard.
-- **Reste à faire** : de vraies illustrations en papier découpé pour les fiches et une icône d'onglet dessinée à la
-  main (l'icône actuelle est tirée de la pièce des rizières).
+- **Fait (décembre 2026)** : les 6 illustrations en papier découpé des fiches (rizières, tapia, landibe, mantella,
+  Pachypodium brevicaule, tenrec).
+- **Reste à faire** : une icône d'onglet dessinée à la main (l'icône actuelle est tirée de la pièce des rizières).
 
 ### 3. Page « L'île menacée »
 - **Contenu** : une carte de la couverture forestière avec un curseur de 1950 à aujourd'hui. On y voit aussi les
