@@ -69,7 +69,10 @@ Quand une image arrive, il suffit de l'ajouter à `ILLU` (espèces) ou à `BADGE
 - **Dépend de** : l'environnement de travail actuel ne peut pas télécharger ces sons. Il faut soit les fournir,
   soit autoriser ces sites.
 
-### 5. Version bilingue FR / EN (puis malgache)
+### 5. Version bilingue FR / EN (puis malgache) : anglais fait
+- **Fait** : version anglaise complète (interface, 34 fiches, quiz, missions, titres des sources), choix de la langue
+  sur la couverture et en haut de l'écran, détection de la langue du navigateur. Voir « Langues » dans le README.
+- **Reste** : le malgache, avec une relecture par un locuteur natif.
 - **Étapes** :
   1. Sortir tous les textes de `data.js` et de l'interface dans des fichiers de langue.
   2. Ajouter un sélecteur de langue sur la couverture.
@@ -107,7 +110,7 @@ Quand une image arrive, il suffit de l'ajouter à `ILLU` (espèces) ou à `BADGE
 
 Avant les gros ajouts de texte :
 
-1. Version bilingue (5).
+1. ~~Version bilingue (5).~~ Anglais fait, malgache plus tard.
 2. Application hors ligne (7).
 
 Ensuite, du contenu :

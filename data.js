@@ -1,5 +1,7 @@
 // Contenu éditorial : les régions et les espèces de l'île. Les positions 3D (x, z) sont relatives au centre de la
 // région ; scene.js y place la pièce de papier correspondante (clé `piece`).
+// La version anglaise est dans data.en.js : elle remplace les textes ci-dessous quand le livre est en anglais.
+import { LANG } from './i18n.js';
 
 export const ISLAND = {
   intro: "Séparée de l'Inde il y a environ 88 millions d'années, Madagascar, quatrième plus grande île du monde, a " +
@@ -501,3 +503,14 @@ export const SOURCES = {
     ['DOSITS – sons des crabes fantômes', 'https://dosits.org/b1ov'],
   ],
 };
+
+// ---- version anglaise : les textes de data.en.js remplacent les textes français, le reste ne change pas ---------------
+if (LANG === 'en') {
+  const E = await import('./data.en.js');
+  Object.assign(ISLAND, E.ISLAND_EN);
+  for (const r of REGIONS) Object.assign(r, E.REGIONS_EN[r.id]);
+  for (const k in STATUTS) STATUTS[k].label = E.STATUTS_EN[k] ?? STATUTS[k].label;
+  for (const s of SPECIES) Object.assign(s, E.SPECIES_EN[s.id]);
+  for (const id in QUIZ) QUIZ[id].forEach((q, i) => { q.q = E.QUIZ_EN[id][i].q; q.choix = E.QUIZ_EN[id][i].choix; });
+  for (const id in SOURCES) SOURCES[id] = SOURCES[id].map(([t, u]) => [E.sourceTitleEN(t), u]);
+}

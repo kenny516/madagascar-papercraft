@@ -20,7 +20,20 @@ python3 -m http.server 8000
 # puis ouvrir http://localhost:8000
 ```
 
-Paramètres d'URL utiles : `?open` (livre ouvert), `?region=est|hautes|tsingy|baobabs|sud|lagon`, `?species=indri`, `?night`.
+Paramètres d'URL utiles : `?open` (livre ouvert), `?region=est|hautes|tsingy|baobabs|sud|lagon`, `?species=indri`, `?night`,
+`?lang=fr|en` (langue).
+
+## Langues
+
+Le livre existe en français et en anglais. Sans choix enregistré, il s'ouvre en français pour un navigateur réglé en
+français ou en malgache, et en anglais pour toute autre langue. On change de langue sur la couverture ou avec le
+bouton FR / EN en haut de l'écran.
+
+- `i18n.js` : choix de la langue, textes fixes de la page (attributs `data-en`, `data-en-title`, `data-en-aria`,
+  `data-en-alt` dans `index.html`).
+- `app.js` : les textes de l'interface passent par `L('français', 'english')`.
+- `data.en.js` : la version anglaise des régions, fiches, quiz et titres des sources. Toute modification d'une fiche
+  française est à reporter ici.
 
 ## Fichiers
 

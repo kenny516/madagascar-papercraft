@@ -66,6 +66,10 @@
   .coverMood button img { width: 26px; height: 26px; object-fit: contain; }
   .coverMood button[aria-pressed="true"] { background: rgb(251 246 234 / .2); opacity: 1; }
   .coverMood button:focus-visible { outline: 2px dashed #fbf1e0; }
+  .coverRow { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .9rem; }
+  .coverRow .coverMood { margin-top: 0; }
+  .coverLang button { padding: .55em .75em; }
+  #langBtn .code { font-weight: 700; letter-spacing: .1em; }
   .book .side { min-width: 0; }
   .book .plate { width: 100%; position: relative; height: auto; overflow: visible; }
   .book .plate .isl { position: static; width: 46px; border-radius: 8px; height: auto; display: block; margin: .5rem auto 0; }
@@ -491,48 +495,50 @@
     <div class="bunting" aria-hidden="true"><svg viewBox="0 0 1000 60" preserveAspectRatio="none">
       <g stroke="rgb(60 30 15 / .5)" stroke-width="1"><path d="M6 6.5 L66 10.9 L38 54.8Z" fill="#f4ecdc"/><path d="M77 11.7 L137 15.5 L109 59.7Z" fill="#d9452e"/><path d="M149 16.1 L209 19.2 L181 63.7Z" fill="#2f8a46"/><path d="M220 19.7 L280 22.1 L252 67.0Z" fill="#f4ecdc"/><path d="M291 22.5 L351 24.2 L323 69.4Z" fill="#d9452e"/><path d="M363 24.5 L423 25.5 L395 71.1Z" fill="#2f8a46"/><path d="M434 25.7 L494 26.0 L466 71.9Z" fill="#f4ecdc"/><path d="M506 26.0 L566 25.7 L538 71.9Z" fill="#d9452e"/><path d="M577 25.5 L637 24.5 L609 71.1Z" fill="#2f8a46"/><path d="M649 24.2 L709 22.5 L681 69.4Z" fill="#f4ecdc"/><path d="M720 22.1 L780 19.7 L752 67.0Z" fill="#d9452e"/><path d="M791 19.2 L851 16.1 L823 63.7Z" fill="#2f8a46"/><path d="M863 15.5 L923 11.7 L895 59.7Z" fill="#f4ecdc"/><path d="M934 10.9 L994 6.5 L966 54.8Z" fill="#d9452e"/></g>
       <path d="M0 6 Q500 46 1000 6" fill="none" stroke="#8a5a32" stroke-width="3"/></svg></div>
-    <figure class="art"><img class="night" src="assets/couverture-nuit.webp" alt="" aria-hidden="true"><img class="day" src="assets/couverture.webp" width="1448" height="1086" alt="Livre pop-up en papier : un maki catta, un caméléon, un baobab et un ravinala au bord d’un lagon"></figure>
+    <figure class="art"><img class="night" src="assets/couverture-nuit.webp" alt="" aria-hidden="true"><img class="day" src="assets/couverture.webp" width="1448" height="1086" alt="Livre pop-up en papier : un maki catta, un caméléon, un baobab et un ravinala au bord d’un lagon" data-en-alt="Paper pop-up book: a ring-tailed lemur, a chameleon, a baobab and a traveller’s tree by a lagoon"></figure>
     <div class="side">
     <div class="plate">
-      <div class="label">Un livre animé en papier</div>
+      <div class="label" data-en="A pop-up paper book">Un livre animé en papier</div>
       <h1>Madagascar</h1>
-      <div class="sub">Faune et flore de l’Île Rouge</div>
+      <div class="sub" data-en="Wildlife and plants of the Red Island">Faune et flore de l’Île Rouge</div>
       <img class="isl" src="apple-touch-icon.png" alt="" width="180" height="180">
     </div>
     <p class="lead" id="coverLead"></p>
     <div class="coverBtns">
-      <button class="bannerBtn" id="openBtn" disabled>Le livre se prépare…</button>
-      <button class="bannerBtn" id="coverTour" hidden><img src="assets/i-play.webp" alt="">Visite guidée</button>
+      <button class="bannerBtn" id="openBtn" disabled data-en="The book is getting ready…">Le livre se prépare…</button>
+      <button class="bannerBtn" id="coverTour" hidden><img src="assets/i-play.webp" alt=""><span data-en="Guided tour">Visite guidée</span></button>
     </div>
-    <div class="coverMood" role="group" aria-label="Moment de la visite"><button data-m="0" aria-pressed="true"><img src="assets/sun.webp" alt="">Jour</button><button data-m="1" aria-pressed="false"><img src="assets/sunset.webp" alt="">Couchant</button><button data-m="2" aria-pressed="false"><img src="assets/moon.webp" alt="">Nuit</button></div>
-    <div class="tiny">Glissez pour vous déplacer · molette ou pincement pour zoomer · touchez les pièces</div>
+    <div class="coverRow"><div class="coverMood" role="group" aria-label="Moment de la visite" data-en-aria="Time of day"><button data-m="0" aria-pressed="true"><img src="assets/sun.webp" alt=""><span data-en="Day">Jour</span></button><button data-m="1" aria-pressed="false"><img src="assets/sunset.webp" alt=""><span data-en="Sunset">Couchant</span></button><button data-m="2" aria-pressed="false"><img src="assets/moon.webp" alt=""><span data-en="Night">Nuit</span></button></div><div class="coverMood coverLang" role="group" aria-label="Langue" data-en-aria="Language"><button data-l="fr" lang="fr" aria-pressed="true">Français</button><button data-l="en" lang="en" aria-pressed="false">English</button></div></div>
+    <div class="tiny" data-en="Drag to move around · scroll or pinch to zoom · tap the paper pieces">Glissez pour vous déplacer · molette ou pincement pour zoomer · touchez les pièces</div>
     </div>
   </div>
 </div>
 
 <header id="top" hidden>
-  <div class="panel brand"><img src="assets/island.webp" alt="" width="150" height="248"><div><b>Madagascar</b><span>le carnet de l’Île Rouge</span></div></div>
-  <nav id="tabs" aria-label="Régions"></nav>
+  <div class="panel brand"><img src="assets/island.webp" alt="" width="150" height="248"><div><b>Madagascar</b><span data-en="the Red Island field notebook">le carnet de l’Île Rouge</span></div></div>
+  <nav id="tabs" aria-label="Régions" data-en-aria="Regions"></nav>
   <div class="tools">
-    <button class="btn" id="tourBtn" aria-pressed="false" title="Visite guidée automatique"><img class="ico" src="assets/i-play.webp" alt=""><span class="tx">Visite</span></button>
-    <button class="btn" id="soundBtn" aria-pressed="true" title="Couper ou remettre le son" aria-label="Son"><img class="ico" src="assets/speaker.webp" alt=""><span class="tx">Son</span></button>
-    <button class="btn" id="moodBtn" title="Changer l’heure du jour"><img class="ico" src="assets/sun.webp" alt=""><span class="tx">Jour</span></button>
-    <button class="btn" id="carnetBtn"><img class="ico" src="assets/book.webp" alt=""><span class="tx">Carnet</span> <span class="count" id="count">0/0</span></button>
+    <button class="btn" id="tourBtn" aria-pressed="false" title="Visite guidée automatique" data-en-title="Automatic guided tour"><img class="ico" src="assets/i-play.webp" alt=""><span class="tx" data-en="Tour">Visite</span></button>
+    <button class="btn" id="soundBtn" aria-pressed="true" title="Couper ou remettre le son" aria-label="Son" data-en-title="Mute or unmute" data-en-aria="Sound"><img class="ico" src="assets/speaker.webp" alt=""><span class="tx">Son</span></button>
+    <button class="btn" id="moodBtn" title="Changer l’heure du jour" data-en-title="Change the time of day"><img class="ico" src="assets/sun.webp" alt=""><span class="tx" data-en="Day">Jour</span></button>
+    <button class="btn" id="carnetBtn"><img class="ico" src="assets/book.webp" alt=""><span class="tx" data-en="Notebook">Carnet</span> <span class="count" id="count">0/0</span></button>
+    <button class="btn" id="langBtn" lang="en" title="Read in English" data-en-title="Lire en français"><span class="code">EN</span></button>
   </div>
 </header>
 
 <section id="regionCard" class="panel" hidden aria-live="polite"></section>
-<aside id="mapCard" class="panel" hidden><span class="label">Carte de l’île</span><svg id="map" viewBox="0 0 100 102.4" role="group" aria-label="Carte des régions"></svg></aside>
+<aside id="mapCard" class="panel" hidden><span class="label" data-en="Map of the island">Carte de l’île</span><svg id="map" viewBox="0 0 100 102.4" role="group" aria-label="Carte des régions" data-en-aria="Map of the regions"></svg></aside>
 <aside id="fiche" class="panel" role="dialog" aria-modal="false" aria-labelledby="ficheTitle"></aside>
 <div id="carnet" role="dialog" aria-modal="true" aria-labelledby="carnetTitle"><div class="sheet panel" id="carnetSheet"></div></div>
 <div id="hint" hidden></div>
 <div id="tourBar" class="panel" hidden aria-live="polite">
   <div class="what" id="tourWhat"></div>
-  <div class="ctl"><button class="btn" id="tourPause" aria-label="Pause">❚❚</button><button class="btn" id="tourNext" aria-label="Étape suivante">⏭</button><button class="btn" id="tourStop" aria-label="Arrêter la visite">✕</button></div>
+  <div class="ctl"><button class="btn" id="tourPause" aria-label="Pause" data-en-aria="Pause">❚❚</button><button class="btn" id="tourNext" aria-label="Étape suivante" data-en-aria="Next stop">⏭</button><button class="btn" id="tourStop" aria-label="Arrêter la visite" data-en-aria="Stop the tour">✕</button></div>
   <div class="bar"><i id="tourFill"></i></div>
 </div>
 <div id="toast" class="panel" role="status"></div>
 
+<script type="module" src="./i18n.js"></script>
 <script type="module" src="./analytics.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
