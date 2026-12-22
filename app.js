@@ -75,7 +75,8 @@ const thumbCache = {};
 const ILLU = { catta: 'catta', parson: 'cameleon', baobab: 'baobab-grand', ravinala: 'ravinala', fosa: 'fossa', zebu: 'zebu', tsingy: 'tsingy',
   indri: 'indri', ayeaye: 'ayeaye', decken: 'decken', tortue: 'tortue', langaha: 'langaha', uroplatus: 'uroplatus', brookesia: 'brookesia',
   orchidee: 'orchidee', lepilemur: 'lepilemur', microcebe: 'microcebe', didierea: 'didierea', fougere: 'fougere', aloe: 'aloe', pachypodium: 'pachypodium',
-  baleine: 'baleine', fano: 'tortue-verte', honko: 'paletuvier', recif: 'recif', clown: 'poisson-clown', crabe: 'crabe-fantome', requin: 'requin' };
+  baleine: 'baleine', fano: 'tortue-verte', honko: 'paletuvier', recif: 'recif', clown: 'poisson-clown', crabe: 'crabe-fantome', requin: 'requin',
+  rizieres: 'rizieres', tapia: 'tapia', landibe: 'landibe', mantella: 'mantella', brevicaule: 'brevicaule', tenrec: 'tenrec' };
 const picOf = (sp) => (ILLU[sp.id] ? `assets/${ILLU[sp.id]}.webp` : thumb(sp));
 let sheet = null;
 function thumb(sp) {
